@@ -15,14 +15,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
 
-  <link rel="stylesheet" href="styles.css?v=20261130i">
+  <link rel="stylesheet" href="styles.css?v=20261130k">
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Franco Brito","jobTitle":"Creador digital — webs, apps, juegos e imagen con IA","brand":{"@type":"Brand","name":"Brito Factory"}}
   </script>
 
-  <script defer src="lib/manifest.js?v=20261130i"></script>
-  <script defer src="main.js?v=20261130i"></script>
+  <script defer src="lib/manifest.js?v=20261130k"></script>
+  <script defer src="lib/i18n.js?v=20261130k"></script>
+  <script defer src="main.js?v=20261130k"></script>
 </head>
 <body>
   <a class="skip-link" href="#obra">Saltar al contenido</a>
@@ -34,10 +35,19 @@
 
   <!-- ============ NAV ============ -->
   <header class="nav" data-nav>
-    <a class="nav-logo" href="#top" aria-label="Brito Factory, inicio">
-      <span class="mono-mark">BF</span>
-      <span class="nav-name">Brito Factory</span>
-    </a>
+    <div class="nav-left">
+      <a class="nav-logo" href="#top" aria-label="Brito Factory, inicio">
+        <span class="mono-mark">BF</span>
+        <span class="nav-name">Brito Factory</span>
+      </a>
+      <div class="lang" data-lang>
+        <button type="button" class="lang-btn" data-lang-btn aria-haspopup="menu" aria-expanded="false" aria-label="Idioma / Language">
+          <span data-lang-current>ES</span>
+          <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="lang-menu" role="menu" data-lang-menu hidden></div>
+      </div>
+    </div>
     <nav class="nav-links" aria-label="Secciones">
       <a href="#color">Color</a>
       <a href="#lineas">Líneas</a>
@@ -405,6 +415,7 @@
             <button type="button" class="chip" data-go="color">Color</button>
             <button type="button" class="chip" data-go="almacen">Almacén</button>
             <button type="button" class="chip" data-go="proceso">Proceso</button>
+            <button type="button" class="chip" data-sound-chip>Sonido: no</button>
             <button type="button" class="chip chip-acc" data-go="contacto">Contrátame</button>
           </div>
         </nav>
