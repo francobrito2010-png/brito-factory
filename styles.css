@@ -190,7 +190,7 @@ input, textarea { font: inherit; color: inherit; }
 .work { background: #1B1A17; color: #ECE7DD; }
 .store { background: #E8E3D8; color: #141412; }
 .process { background: #D9D2C3; color: #141412; }
-.about { background: #1E1712; color: #EFE6DA; }
+.about, .packs { background: #1E1712; color: #EFE6DA; }
 /* Con JS: el color lo lleva el fondo vivo y cambia al hacer scroll */
 .js-tone .tone { background: transparent; color: var(--fg); }
 
@@ -1214,3 +1214,33 @@ html[data-cur="flecha"], html[data-cur="flecha"] * {
   .dot, .card-status[data-s="fabricando"]::before { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* =============================================================
+   PAQUETES (para tu negocio) + TESTIMONIOS
+   ============================================================= */
+.packs { padding-block: clamp(4rem, 9vw, 8rem); }
+.pack-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 2.4rem; }
+.pack {
+  display: flex; flex-direction: column; gap: .9rem;
+  padding: 1.6rem 1.4rem; border: 1px solid var(--faint); border-radius: 22px;
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+  transition: border-color .3s, transform .3s;
+}
+.pack:hover { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
+.pack-num { font-size: .75rem; letter-spacing: .12em; color: var(--acc); }
+.pack h3 { font-size: clamp(1.45rem, 2.2vw, 1.9rem); font-weight: 450; letter-spacing: -0.02em; line-height: 1.05; font-variation-settings: "wdth" 92; }
+.pack-for { color: var(--muted); font-size: .98rem; line-height: 1.45; }
+.pack-list { list-style: none; padding: 0; margin: .2rem 0 0; display: grid; gap: .55rem; font-size: .95rem; line-height: 1.4; }
+.pack-list li { position: relative; padding-left: 1.3rem; }
+.pack-list li::before { content: ""; position: absolute; left: 0; top: .55em; width: .55rem; height: 1px; background: var(--acc); }
+.pack-price { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--faint); font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; }
+.pack-price small { font-size: .78rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pack-acts { display: flex; flex-wrap: wrap; gap: .6rem; }
+.pack-acts .btn { flex: 1 1 auto; justify-content: center; }
+.quotes { display: grid; gap: 1rem; margin-top: 2.4rem; }
+.quotes[hidden] { display: none; }
+.quote { margin: 0; padding: 1.6rem; border-left: 2px solid var(--acc); }
+.quote blockquote { margin: 0 0 .8rem; font-size: clamp(1.2rem, 2vw, 1.6rem); font-style: italic; font-weight: 300; line-height: 1.3; }
+.quote figcaption { color: var(--muted); font-size: .9rem; }
+@media (min-width: 700px) { .pack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1180px) { .pack-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .quotes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

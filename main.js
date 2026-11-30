@@ -154,7 +154,11 @@ void main(){
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     const U = {}; ["uRes", "uTime", "uMouse", "uAmt", "uBg", "uFg", "uAcc", "uAcc2"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
 
-    const SCALE = 0.5;
+    // Modo ahorro: en móviles modestos o con "ahorro de datos", menos resolución y 30 fps
+    const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ||
+      !!(navigator.connection && navigator.connection.saveData);
+    const SCALE = LOW ? 0.34 : 0.5;
+    let lastDraw = -1;
     function size() {
       const w = Math.max(2, Math.round(innerWidth * SCALE)), h = Math.max(2, Math.round(innerHeight * SCALE));
       cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U.uRes, w, h);
@@ -163,6 +167,10 @@ void main(){
 
     const m = { x: 0.5, y: 0.5, amt: 0 };
     tasks.push((t) => {
+      // Con una ficha, el juego o los recursos abiertos, el fondo no se ve: no se pinta
+      if (document.querySelector("dialog[open]")) return;
+      if (LOW && t - lastDraw < 1 / 31) return;
+      lastDraw = t;
       const active = pointer.moved && (t - pointer.last) < 1.6;
       m.x += (pointer.x / innerWidth - m.x) * 0.045;
       m.y += ((1 - pointer.y / innerHeight) - m.y) * 0.045;
@@ -539,10 +547,24 @@ void main(){
       '<span class="card-glyph" aria-hidden="true">' + esc(lineName(w.line)) + "</span>";
   }
 
+  // Proyecto en el idioma actual (las traducciones están en lib/works-i18n.js)
+  function wl(w) {
+    const T = window.__WORKS_I18N__, x = (w && T && T[LANG] && T[LANG][w.id]) || null;
+    const TG = window.__TAGS_I18N__ && window.__TAGS_I18N__[LANG];
+    if (!w || (!x && !TG)) return w;
+    const X = x || {};
+    const o = Object.assign({}, w, { title: X.title || w.title, client: X.client || w.client, summary: X.summary || w.summary,
+      tags: TG && w.tags ? w.tags.map(t => TG[t] || t) : w.tags });
+    if (!x) return o;
+    if (w.post) o.post = Object.assign({}, w.post, { story: x.story || w.post.story, built: x.built || w.post.built });
+    return o;
+  }
+
   function mountWorks() {
     const grid = $("[data-works]");
     if (!grid || !data.works || grid.querySelector(".card")) return;
-    grid.innerHTML = data.works.map(w => {
+    grid.innerHTML = data.works.map(w0 => {
+      const w = wl(w0);
       const slot = w.status === "fabricando";
       return '<button type="button" class="card' + (slot ? " is-slot" : "") + '" data-id="' + esc(w.id) + '" data-line="' + esc(w.line) + '" style="view-transition-name:vt-' + esc(w.id) + '">' +
         '<div class="card-cover"><span class="card-status" data-s="' + esc(w.status) + '">' + esc(tr("status_" + w.status)) + "</span>" + artHTML(w) + "</div>" +
@@ -560,7 +582,9 @@ void main(){
     if (instant) run(); else vt(run);
   }
 
+  let openWorkById = () => {};
   function initWorks() {
+    openWorkById = (id) => openWork(id, true);
     $$("[data-filter]").forEach(c => c.addEventListener("click", () => setFilter(c.dataset.filter)));
     $$("[data-line]", $("[data-line-list]")).forEach(a => a.addEventListener("click", () => setFilter(a.dataset.line)));
 
@@ -575,7 +599,7 @@ void main(){
     // para que el botón Atrás del móvil la cierre (y el enlace se pueda compartir).
     let closingFromHistory = false;
     function openWork(id, push) {
-      const w = data.works.find(x => x.id === id);
+      const w = wl(data.works.find(x => x.id === id));
       if (!w) return;
       const visitTop = $("[data-sheet-topvisit]");
       const isGame = w.line === "juego";
@@ -1619,6 +1643,7 @@ void main(){
     const rn = $("[data-rail-name]"); if (rn && sections[tone.idx]) rn.textContent = sections[tone.idx].name;
     // Partes que pinta el código
     const grid = $("[data-works]"); if (grid && grid.querySelector(".card")) { grid.innerHTML = ""; mountWorks(); setFilter(lastFilter, true); }
+    renderPacks();
     if (storeShow) storeShow(storeCurrent);
     if (window.__bfHubRefresh) window.__bfHubRefresh();
     const th = THEMES[themeIdx]; $$("[data-theme-name]").forEach(el => el.textContent = th ? th.name : "Taller");
@@ -1627,6 +1652,49 @@ void main(){
     const cur = $("[data-lang-current]"); if (cur) cur.textContent = LANG.toUpperCase();
     $$("[data-lang-menu] button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.l === LANG)));
     if (!silent) { toast(tr("langT")); ui("tic", 0.12); }
+  }
+
+  /* ---------- PAQUETES + TESTIMONIOS ---------- */
+  const PACK_LINE = { web: "una web", app: "una app", software: "software a medida", imagen: "imágenes", publicidad: "publicidad" };
+  function renderPacks() {
+    const box = $("[data-packs]"); if (!box || !data.packages) return;
+    box.innerHTML = data.packages.map((p, i) => {
+      const t = p[LANG] || p.es, ex = p.example && data.works.find(w => w.id === p.example);
+      const price = String(p.price || "").trim();
+      return '<article class="pack">' +
+        '<p class="pack-num">0' + (i + 1) + "</p>" +
+        "<h3>" + esc(t.name) + "</h3>" +
+        '<p class="pack-for">' + esc(t.for) + "</p>" +
+        '<ul class="pack-list">' + t.items.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+        '<p class="pack-price">' + (price ? "<small>" + esc(tr("packFrom")) + "</small> " + esc(price) + " €" : "<small>" + esc(tr("packAsk")) + "</small>") + "</p>" +
+        '<div class="pack-acts"><button type="button" class="btn btn-solid" data-pack="' + esc(p.id) + '">' + esc(tr("packWant")) + "</button>" +
+        (ex ? '<button type="button" class="btn btn-ghost" data-pack-ex="' + esc(ex.id) + '">' + esc(tr("packSee")) + "</button>" : "") + "</div>" +
+        "</article>";
+    }).join("");
+    const q = $("[data-quotes]"), T = (data.testimonials || []).filter(x => x && x.text);
+    if (q) {
+      q.hidden = !T.length;
+      q.innerHTML = T.map(x => '<figure class="quote"><blockquote>“' + esc(x.text) + '”</blockquote><figcaption><b>' + esc(x.name || "") + "</b>" + (x.role ? " · " + esc(x.role) : "") + "</figcaption></figure>").join("");
+    }
+  }
+  function initPacks() {
+    const box = $("[data-packs]"); if (!box) return;
+    renderPacks();
+    box.addEventListener("click", (e) => {
+      const ex = e.target.closest("[data-pack-ex]");
+      if (ex) { openWorkById(ex.dataset.packEx); return; }
+      const b = e.target.closest("[data-pack]"); if (!b) return;
+      const p = data.packages.find(x => x.id === b.dataset.pack); if (!p) return;
+      const t = p[LANG] || p.es, form = $("[data-order]");
+      if (form) {
+        $$(".order-lines input").forEach(i => { if (i.value === PACK_LINE[p.line]) i.checked = true; });
+        if (form.mensaje && !form.mensaje.value.trim()) form.mensaje.value = tr("packMsg") + " «" + t.name + "». ";
+        const note = $("[data-order-note]"); if (note) { note.textContent = tr("packPick"); note.classList.remove("is-warn"); }
+      }
+      const c = $("#contacto"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => { if (form && form.nombre) form.nombre.focus({ preventScroll: true }); }, 800);
+      ui("tic", 0.15);
+    });
   }
 
   function initLang() {
@@ -1662,6 +1730,7 @@ void main(){
     safe(initStore, "initStore");
     safe(initSoundToggle, "initSoundToggle");
     safe(initOrder, "initOrder");
+    safe(initPacks, "initPacks");
     safe(initHub, "initHub");
     safe(initPlayer, "initPlayer");
     safe(initLang, "initLang");
