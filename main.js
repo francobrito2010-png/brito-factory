@@ -579,9 +579,9 @@ void main(){
       if (!w) return;
       const visitTop = $("[data-sheet-topvisit]");
       const isGame = w.line === "juego";
-      const playable = ["juego", "app", "software"].includes(w.line) && w.url && !/^https?:/.test(w.url);
-      const kind = isGame ? "game" : w.line === "app" ? "app" : w.line === "software" ? "soft" : "web";
-      const L1 = { game: "play", app: "openApp", soft: "openSoft", web: "visit" }[kind], LS = { game: "playS", app: "openAppS", soft: "openSoftS", web: "visitS" }[kind];
+      const playable = ["juego", "app", "software", "publicidad"].includes(w.line) && w.url && !/^https?:/.test(w.url);
+      const kind = isGame ? "game" : w.line === "app" ? "app" : w.line === "software" ? "soft" : w.line === "publicidad" ? "ad" : "web";
+      const L1 = { game: "play", app: "openApp", soft: "openSoft", ad: "openAd", web: "visit" }[kind], LS = { game: "playS", app: "openAppS", soft: "openSoftS", ad: "openAdS", web: "visitS" }[kind];
       if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr(LS); visitTop.dataset.play = playable ? w.id : ""; }
       const tt = $("[data-sheet-toptitle]"); if (tt) tt.textContent = w.title;
       const cover = $("[data-sheet-cover]");

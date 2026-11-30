@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Casa Lume · Campaña</title>
+<meta name="theme-color" content="#0D0B0B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0D0B0B;--card:#171314;--line:#332A2C;--ink:#F4EEE8;--mut:#9B9298;--ember:#E5392B;--ember2:#E8A33D}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(90% 50% at 50% 0,rgba(150,22,10,.35),transparent 70%) var(--bg);min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;margin-bottom:26px}
+.brand{font-weight:900;font-size:clamp(28px,6vw,44px);letter-spacing:.04em}
+.brand i{font-style:normal;color:var(--ember)}
+.sub{color:var(--mut);font-weight:800;font-size:11px;letter-spacing:.32em;text-transform:uppercase;margin-top:8px}
+.lang{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.lang button{background:none;border:1px solid var(--line);color:var(--mut);font:800 11px Archivo;letter-spacing:.15em;padding:6px 10px;border-radius:99px;cursor:pointer}
+.lang button.on{border-color:var(--ember2);color:var(--ember2)}
+.tabs{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:22px;align-items:start}
+.piece{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.piece h3{font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--ember2);margin-bottom:4px}
+.piece p.note{color:var(--mut);font-size:13px;line-height:1.45;margin-bottom:12px}
+.banner-p{grid-column:1/-1}
+
+/* ---------- POST INSTAGRAM ---------- */
+.ig{background:#000;border-radius:14px;overflow:hidden;border:1px solid #262626;max-width:470px;margin:0 auto}
+.ig-top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av{width:32px;height:32px;border-radius:50%;background:conic-gradient(var(--ember2),var(--ember),#a0157a,var(--ember2));padding:2px}
+.av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#000;font-size:13px}
+.ig-top b{font-size:13px}.ig-top small{display:block;color:#a8a8a8;font-size:11px;font-weight:500}
+.ig-top .dots{margin-left:auto;color:#fff;letter-spacing:2px}
+.ig-img{position:relative;aspect-ratio:4/5;overflow:hidden}
+.ig-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ig-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 34%,transparent 62%,rgba(0,0,0,.7))}
+.ig-txt{position:absolute;z-index:1;left:0;right:0;padding:22px}
+.ig-txt.t{top:0}.ig-txt.b{bottom:0;display:flex;justify-content:space-between;align-items:flex-end}
+.kick{font-size:10px;font-weight:800;letter-spacing:.34em;text-transform:uppercase;color:var(--ember2)}
+.ig-h{font-weight:900;font-size:clamp(26px,6.4vw,38px);line-height:.95;text-transform:uppercase;margin-top:8px}
+.ig-h em{font-family:Fraunces,serif;font-style:italic;font-weight:500;text-transform:none;color:var(--ember2)}
+.price{background:var(--ember);color:#fff;font-weight:900;border-radius:999px;padding:9px 14px;font-size:15px}
+.ig-small{font-size:12px;font-weight:700;color:#ddd;max-width:60%;line-height:1.3}
+.ig-act{display:flex;gap:14px;padding:10px 12px 4px;font-size:20px}
+.ig-act .sv{margin-left:auto}
+.ig-cap{padding:2px 12px 14px;font-size:13px;line-height:1.45;color:#eee}
+.ig-cap b{margin-right:5px}.ig-cap .h{color:#8ab4f8}
+.ig-cap .likes{font-weight:800;margin-bottom:4px}
+
+/* ---------- STORY ---------- */
+.phone{position:relative;max-width:300px;margin:0 auto;border-radius:34px;background:#000;padding:9px;box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 0 0 2px #2a2a2a}
+.story{position:relative;aspect-ratio:9/16;border-radius:26px;overflow:hidden}
+.story>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoom 14s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.08)}}
+.bars{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:4px;z-index:2}
+.bars i{flex:1;height:2.5px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.bars i:first-child::after{content:"";display:block;height:100%;background:#fff;animation:prog 6s linear infinite}
+@keyframes prog{from{width:0}to{width:100%}}
+.st-user{position:absolute;top:20px;left:12px;z-index:2;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800}
+.st-user .av{width:24px;height:24px}.st-user .av span{font-size:10px}
+.st-user small{color:#ccc;font-weight:500}
+.st-copy{position:absolute;top:15%;left:0;right:0;text-align:center;z-index:2;padding:0 16px}
+.st-k{font-size:9.5px;font-weight:800;letter-spacing:.36em;color:var(--ember2);text-transform:uppercase;opacity:0;animation:in .7s .3s forwards}
+.st-h{font-weight:900;font-size:30px;line-height:.92;text-transform:uppercase;margin-top:10px;opacity:0;animation:in .7s .6s forwards}
+.st-h em{display:block;font-family:Fraunces,serif;font-style:italic;font-weight:500;text-transform:none;color:var(--ember2);font-size:34px}
+.st-tag{display:inline-block;margin-top:12px;background:#fff;color:#111;font-weight:900;font-size:12px;padding:7px 12px;border-radius:8px;transform:rotate(-3deg);opacity:0;animation:pop .5s 1.1s forwards}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:rotate(-3deg) scale(.6)}to{opacity:1;transform:rotate(-3deg) scale(1)}}
+.st-cta{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(255,255,255,.92);color:#111;border-radius:999px;font-weight:900;font-size:11.5px;padding:8px 14px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.replay{display:block;margin:12px auto 0;background:none;border:1px solid var(--line);color:var(--mut);font:800 11px Archivo;letter-spacing:.14em;padding:7px 12px;border-radius:99px;cursor:pointer;text-transform:uppercase}
+
+/* ---------- BANNER ANIMADO ---------- */
+.banner{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;container-type:inline-size}
+.banner .sc{position:absolute;inset:0;opacity:0;animation:scene 12s infinite}
+.banner .sc img{width:100%;height:100%;object-fit:cover;animation:kb 12s infinite}
+.banner .s1{animation-delay:0s}.banner .s1 img{animation-delay:0s}
+.banner .s2{animation-delay:4s}.banner .s2 img{animation-delay:4s}
+.banner .s3{animation-delay:8s}.banner .s3 img{animation-delay:8s}
+@keyframes scene{0%{opacity:0}5%{opacity:1}33%{opacity:1}38%{opacity:0}100%{opacity:0}}
+@keyframes kb{0%{transform:scale(1.12)}38%{transform:scale(1)}100%{transform:scale(1)}}
+.banner .sc::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.15) 60%,transparent)}
+.bn-txt{position:absolute;z-index:2;left:6cqw;top:50%;transform:translateY(-50%);max-width:52cqw}
+.bn-line{font-weight:900;text-transform:uppercase;font-size:6.6cqw;line-height:.95;opacity:0;animation:line 12s infinite}
+.bn-line em{font-family:Fraunces,serif;font-style:italic;font-weight:500;text-transform:none;color:var(--ember2)}
+.bn-line.l1{animation-delay:.4s}.bn-line.l2{animation-delay:4.4s}.bn-line.l3{animation-delay:8.4s}
+.bn-stack{display:grid}.bn-stack>*{grid-area:1/1}
+@keyframes line{0%{opacity:0;transform:translateY(2cqw)}4%{opacity:1;transform:none}29%{opacity:1;transform:none}33%{opacity:0;transform:translateY(-1.4cqw)}100%{opacity:0}}
+.bn-k{font-size:1.25cqw;font-weight:800;letter-spacing:.4em;text-transform:uppercase;color:var(--ember2);margin-bottom:1.6cqw}
+.bn-brand{position:absolute;z-index:2;right:4cqw;top:3.4cqw;font-weight:900;font-size:2.2cqw;letter-spacing:.06em}
+.bn-brand i{font-style:normal;color:var(--ember)}
+.bn-cta{position:absolute;z-index:2;left:6cqw;bottom:5cqw;background:var(--ember);color:#fff;font-weight:900;font-size:1.7cqw;letter-spacing:.06em;text-transform:uppercase;padding:1.3cqw 2.4cqw;border-radius:99px;box-shadow:0 0 0 0 rgba(229,57,43,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 1.6cqw rgba(229,57,43,0)}100%{box-shadow:0 0 0 0 rgba(229,57,43,0)}}
+.bn-dots{position:absolute;z-index:2;right:4cqw;bottom:5.4cqw;display:flex;gap:.8cqw}
+.bn-dots i{width:.9cqw;height:.9cqw;border-radius:50%;background:rgba(255,255,255,.35);animation:dot 12s infinite}
+.bn-dots i:nth-child(2){animation-delay:4s}.bn-dots i:nth-child(3){animation-delay:8s}
+@keyframes dot{0%,33%{background:#fff}34%,100%{background:rgba(255,255,255,.35)}}
+.sizes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sizes span{font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+footer{text-align:center;color:var(--mut);font-size:12px;margin-top:30px;line-height:1.5}
+
+@media (max-width:760px){
+  .wrap{padding:18px 12px 40px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .tabs{display:flex;gap:6px;justify-content:center;position:sticky;top:0;z-index:5;padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent);margin-bottom:6px}
+  .tabs button{flex:1;max-width:120px;background:var(--card);border:1px solid var(--line);color:var(--mut);font:800 12px Archivo;padding:10px 6px;border-radius:12px;cursor:pointer}
+  .tabs button.on{border-color:var(--ember);color:#fff;background:#2a1513}
+  .piece{padding:12px;border-radius:18px}
+  .piece[hidden]{display:none}
+}
+@media (min-width:761px){.piece[hidden]{display:block}}
+@media (prefers-reduced-motion:reduce){.story>img{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">🔥 CASA <i>LUME</i></div>
+    <div class="sub" data-t="sub"></div>
+    <div class="lang"><button data-l="es">ES</button><button data-l="pt">PT</button><button data-l="en">EN</button></div>
+  </header>
+
+  <nav class="tabs" aria-label="Piezas">
+    <button data-tab="post" class="on" data-t="tPost"></button>
+    <button data-tab="story" data-t="tStory"></button>
+    <button data-tab="banner" data-t="tBanner"></button>
+  </nav>
+
+  <div class="grid">
+    <section class="piece" data-piece="post">
+      <h3 data-t="hPost"></h3>
+      <p class="note" data-t="nPost"></p>
+      <div class="ig">
+        <div class="ig-top"><div class="av"><span>🔥</span></div><div><b>casalume.lisboa</b><small>Lisboa</small></div><span class="dots">···</span></div>
+        <div class="ig-img">
+          <img src="../../assets/img/lume-sobremesa-nata.webp" alt="Dos pastéis de nata con una copa de oporto tawny">
+          <div class="ig-txt t"><div class="kick" data-t="pK"></div><div class="ig-h" data-t="pH"></div></div>
+          <div class="ig-txt b"><div class="ig-small" data-t="pS"></div><div class="price">6 €</div></div>
+        </div>
+        <div class="ig-act"><span>♡</span><span>💬</span><span>➤</span><span class="sv">🔖</span></div>
+        <div class="ig-cap"><div class="likes" data-t="likes"></div><b>casalume.lisboa</b><span data-t="cap"></span> <span class="h">#lisboa #pasteisdenata #portwine #casalume</span></div>
+      </div>
+    </section>
+
+    <section class="piece" data-piece="story" hidden>
+      <h3 data-t="hStory"></h3>
+      <p class="note" data-t="nStory"></p>
+      <div class="phone"><div class="story" id="story">
+        <img src="../../assets/img/lume-story-mano.webp" alt="Mano con un cóctel naranja en una calle de Lisboa de noche con un tranvía amarillo">
+        <div class="bars"><i></i><i></i><i></i></div>
+        <div class="st-user"><div class="av"><span>🔥</span></div>casalume.lisboa <small>2 h</small></div>
+        <div class="st-copy"><div class="st-k" data-t="sK"></div><div class="st-h" data-t="sH"></div><div class="st-tag" data-t="sTag"></div></div>
+        <div class="st-cta">⌃ <span data-t="sCta"></span></div>
+      </div></div>
+      <button class="replay" id="replay" data-t="replay"></button>
+    </section>
+
+    <section class="piece banner-p" data-piece="banner" hidden>
+      <h3 data-t="hBanner"></h3>
+      <p class="note" data-t="nBanner"></p>
+      <div class="banner">
+        <div class="sc s1"><img src="../../assets/img/lume-barra.webp" alt=""></div>
+        <div class="sc s2"><img src="../../assets/img/lume-petisco-polvo.webp" alt="" style="object-position:50% 60%"></div>
+        <div class="sc s3"><img src="../../assets/img/lume-terraza-atardecer.webp" alt=""></div>
+        <div class="bn-brand">🔥 CASA <i>LUME</i></div>
+        <div class="bn-txt">
+          <div class="bn-k" data-t="bK"></div>
+          <div class="bn-stack">
+            <div class="bn-line l1" data-t="b1"></div>
+            <div class="bn-line l2" data-t="b2"></div>
+            <div class="bn-line l3" data-t="b3"></div>
+          </div>
+        </div>
+        <div class="bn-cta" data-t="bCta"></div>
+        <div class="bn-dots"><i></i><i></i><i></i></div>
+      </div>
+      <div class="sizes"><span>1920 × 1080 · YouTube / pantallas</span><span>1200 × 628 · Facebook / Google</span><span data-t="loop"></span></div>
+    </section>
+  </div>
+
+  <footer data-t="foot"></footer>
+</div>
+<script>
+(function () {
+  var T = {
+    es: { sub: "Campaña de lanzamiento · concepto", tPost: "Post", tStory: "Story", tBanner: "Banner",
+      hPost: "Post de Instagram · 4:5", nPost: "Para el feed: una foto que da hambre, un mensaje corto y el precio a la vista.",
+      pK: "Sobremesa en Lisboa", pH: "Dulce<br>como <em>Lisboa.</em>", pS: "2 pastéis de nata + copa de Porto Tawny", likes: "1.284 Me gusta",
+      cap: "El final perfecto: dos pastéis de nata recién horneados y un tawny que sabe a caramelo. Todos los días desde las 18h.",
+      hStory: "Story de Instagram · 9:16", nStory: "Pensada para verse en 3 segundos: el texto va arriba, en la zona oscura, y la acción abajo.",
+      sK: "Viernes · hasta las 21h", sH: "Happy<em>hour</em>", sTag: "Ginja Spritz 2×1", sCta: "Reserva tu mesa", replay: "↻ Repetir animación",
+      hBanner: "Banner animado · 16:9", nBanner: "Para pantallas, YouTube o anuncios web: tres escenas que se repiten en bucle, sin sonido.",
+      bK: "Cócteles de autor · Lisboa", b1: "La barra<br>se <em>enciende.</em>", b2: "Petiscos<br>al <em>fuego.</em>", b3: "Atardeceres<br>con <em>vistas.</em>", bCta: "Reserva tu mesa", loop: "Bucle de 12 s",
+      foot: "Casa Lume es un bar inventado para este portafolio. Fotos generadas con IA y dirigidas por Franco Brito." },
+    pt: { sub: "Campanha de lançamento · conceito", tPost: "Post", tStory: "Story", tBanner: "Banner",
+      hPost: "Post de Instagram · 4:5", nPost: "Para o feed: uma foto que dá fome, uma mensagem curta e o preço à vista.",
+      pK: "Sobremesa em Lisboa", pH: "Doce<br>como <em>Lisboa.</em>", pS: "2 pastéis de nata + cálice de Porto Tawny", likes: "1.284 gostos",
+      cap: "O final perfeito: dois pastéis de nata acabados de sair do forno e um tawny que sabe a caramelo. Todos os dias a partir das 18h.",
+      hStory: "Story de Instagram · 9:16", nStory: "Pensada para se ver em 3 segundos: o texto em cima, na zona escura, e a ação em baixo.",
+      sK: "Sexta · até às 21h", sH: "Happy<em>hour</em>", sTag: "Ginja Spritz 2×1", sCta: "Reserva a tua mesa", replay: "↻ Repetir animação",
+      hBanner: "Banner animado · 16:9", nBanner: "Para ecrãs, YouTube ou anúncios web: três cenas em loop, sem som.",
+      bK: "Cocktails de autor · Lisboa", b1: "O balcão<br><em>acende-se.</em>", b2: "Petiscos<br>ao <em>lume.</em>", b3: "Pores do sol<br>com <em>vista.</em>", bCta: "Reserva a tua mesa", loop: "Loop de 12 s",
+      foot: "A Casa Lume é um bar inventado para este portefólio. Fotos geradas com IA e dirigidas por Franco Brito." },
+    en: { sub: "Launch campaign · concept", tPost: "Post", tStory: "Story", tBanner: "Banner",
+      hPost: "Instagram post · 4:5", nPost: "For the feed: a photo that makes you hungry, a short message and the price in sight.",
+      pK: "Lisbon dessert", pH: "Sweet<br>as <em>Lisbon.</em>", pS: "2 pastéis de nata + a glass of Tawny Port", likes: "1,284 likes",
+      cap: "The perfect ending: two warm pastéis de nata and a tawny that tastes like caramel. Every day from 6pm.",
+      hStory: "Instagram story · 9:16", nStory: "Built to be read in 3 seconds: text on top, in the dark area, and the action at the bottom.",
+      sK: "Friday · until 9pm", sH: "Happy<em>hour</em>", sTag: "Ginja Spritz 2-for-1", sCta: "Book your table", replay: "↻ Replay animation",
+      hBanner: "Animated banner · 16:9", nBanner: "For screens, YouTube or web ads: three scenes on a loop, no sound.",
+      bK: "Signature cocktails · Lisbon", b1: "The bar<br><em>lights up.</em>", b2: "Small plates<br>by the <em>fire.</em>", b3: "Sunsets<br>with a <em>view.</em>", bCta: "Book your table", loop: "12 s loop",
+      foot: "Casa Lume is a bar invented for this portfolio. AI-generated photos art-directed by Franco Brito." }
+  };
+  var q = new URLSearchParams(location.search), L = q.get("lang");
+  try { L = L || localStorage.getItem("bf-lang"); } catch (e) {}
+  if (!T[L]) L = "es";
+  function apply(l) {
+    L = l; document.documentElement.lang = l;
+    document.querySelectorAll("[data-t]").forEach(function (el) { var v = T[l][el.dataset.t]; if (v != null) el.innerHTML = v; });
+    document.querySelectorAll("[data-l]").forEach(function (b) { b.classList.toggle("on", b.dataset.l === l); });
+  }
+  document.querySelectorAll("[data-l]").forEach(function (b) { b.onclick = function () { apply(b.dataset.l); }; });
+  // Pestañas (solo en móvil)
+  document.querySelectorAll("[data-tab]").forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll("[data-tab]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      document.querySelectorAll("[data-piece]").forEach(function (p) { p.hidden = p.dataset.piece !== b.dataset.tab; });
+      if (b.dataset.tab === "story") replay();
+      window.scrollTo(0, 0);
+    };
+  });
+  function replay() {
+    var s = document.getElementById("story");
+    s.querySelectorAll(".st-k,.st-h,.st-tag").forEach(function (el) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+  }
+  document.getElementById("replay").onclick = replay;
+  apply(L);
+})();
+</script>
+</body>
+</html>
