@@ -245,9 +245,23 @@ void main(){
     }, { passive: true });
     document.addEventListener("pointerleave", () => cur.classList.remove("is-ready"));
     document.addEventListener("pointerenter", () => ready && cur.classList.add("is-ready"));
+    // Estela: 8 puntos que siguen al cursor con retraso
+    const trail = [];
+    for (let i = 0; i < 8; i++) {
+      const d = document.createElement("div"); d.className = "cursor-trail"; d.setAttribute("aria-hidden", "true");
+      d.style.setProperty("--o", String(0.55 - i * 0.06)); d.style.transform = "translate3d(-100px,-100px,0) scale(" + (1 - i * 0.09) + ")";
+      document.body.appendChild(d); trail.push({ el: d, x: -100, y: -100, s: 1 - i * 0.09 });
+    }
+    const SPEED = { anillo: 0.14, mancha: 0.08, texto: 0.16 };
     tasks.push(() => {
-      x += (pointer.x - x) * 0.22; y += (pointer.y - y) * 0.22;
+      const k = SPEED[root.dataset.cur] || 0.22;
+      x += (pointer.x - x) * k; y += (pointer.y - y) * k;
       cur.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      if (root.dataset.cur === "estela") {
+        let px = pointer.x, py = pointer.y;
+        trail.forEach((p) => { p.x += (px - p.x) * 0.35; p.y += (py - p.y) * 0.35; px = p.x; py = p.y;
+          p.el.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0) scale(" + p.s + ")"; });
+      }
     });
   }
 
@@ -442,9 +456,17 @@ void main(){
      7. UTILIDADES: copiar, descargar, aviso
      ============================================================= */
   let toastT;
+  // Lo que flota por encima (aviso, cursor) debe vivir dentro de la ventana abierta,
+  // si no, queda tapado por ella.
+  function adoptOverlays() {
+    const host = document.querySelector("dialog[open]") || document.body;
+    ["[data-toast]", "[data-cursor]"].forEach(s => { const el = $(s); if (el && el.parentNode !== host) host.appendChild(el); });
+    $$(".cursor-trail").forEach(el => { if (el.parentNode !== host) host.appendChild(el); });
+  }
   function toast(msg) {
     const t = $("[data-toast]");
     if (!t) return;
+    adoptOverlays();
     t.textContent = msg; t.classList.add("is-on");
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("is-on"), 1900);
   }
@@ -578,7 +600,7 @@ void main(){
       sheet.classList.toggle("is-post", !!p);
       sheet.classList.remove("is-scrolled");
       if (!sheet.open) sheet.showModal();
-      root.classList.add("is-locked");
+      root.classList.add("is-locked"); adoptOverlays();
       sheet.scrollTop = 0;
       const back = $("[data-sheet-close]"); if (back) back.focus({ preventScroll: true });
       if (push) history.pushState({ bfWork: id }, "", "#proyecto-" + id);
@@ -588,7 +610,7 @@ void main(){
     function closeWork() { if (sheet.open) sheet.close(); }
 
     sheet.addEventListener("close", () => {
-      root.classList.remove("is-locked");
+      root.classList.remove("is-locked"); adoptOverlays();
       // Si se cerró con el botón Volver o Escape, quitamos el paso del historial
       if (!closingFromHistory && history.state && history.state.bfWork) history.back();
       closingFromHistory = false;
@@ -842,6 +864,7 @@ void main(){
     });
   }
 
+  let storeCurrent = "iconos", storeShow = null;
   function initStore() {
     const panel = $("[data-store]"), tabs = $$("[data-tab]");
     if (!panel || !tabs.length) return;
@@ -849,15 +872,21 @@ void main(){
     $$("[data-count]").forEach(s => s.textContent = counts[s.dataset.count] || "");
 
     function show(name) {
+      storeCurrent = name;
       tabs.forEach(t => { const on = t.dataset.tab === name; t.classList.toggle("is-on", on); t.setAttribute("aria-selected", String(on)); });
       vt(() => { panel.innerHTML = storeRender[name](); mountDemos(panel); if (name === "sonidos") requestAnimationFrame(() => drawWaves(panel)); });
     }
+    storeShow = show;
     tabs.forEach(t => t.addEventListener("click", () => show(t.dataset.tab)));
     show("iconos");
 
     tasks.push((t) => { for (let i = 0; i < demoTasks.length; i++) demoTasks[i](t); });
+    panel.addEventListener("click", storeClick);
+  }
 
-    panel.addEventListener("click", (e) => {
+  // Acciones del almacén (copiar, descargar, escuchar). Sirve en la página y en el panel de recursos.
+  function storeClick(e) {
+    {
       const b = e.target.closest("button");
       if (!b) return;
       const d = b.dataset;
@@ -880,7 +909,7 @@ void main(){
         const p = (data.themes || data.palettes)[+d.copyPal];
         copy(":root {\n" + p.colors.map((c, i) => "  --color-" + (i + 1) + ": " + c + ";").join("\n") + "\n}", "Paleta copiada ✓");
       }
-    });
+    }
   }
 
   /* =============================================================
@@ -964,8 +993,9 @@ void main(){
 
     // Interfaz: nombre, punto del menú, tarjeta activa
     $$("[data-theme-name]").forEach(el => el.textContent = t.name);
-    const mock = $("[data-mock]");
-    if (mock) t.colors.forEach((c, k) => mock.style.setProperty("--p" + (k + 1), c));
+    $$("[data-mock], [data-hub]").forEach(m => t.colors.forEach((c, k) => m.style.setProperty("--p" + (k + 1), c)));
+    $$(".hpal").forEach(c => c.classList.toggle("is-on", +c.dataset.theme === themeIdx));
+    if (window.__bfHubCombo) window.__bfHubCombo();
     const sw = $("[data-theme-swatch]");
     if (sw) sw.style.background = "conic-gradient(" + t.colors.concat(t.colors[0]).join(",") + ")";
     const track = $("[data-pal-track]");
@@ -1029,6 +1059,7 @@ void main(){
     });
 
     const prev = $("[data-pal-prev]"), next = $("[data-pal-next]"), cyc = $("[data-theme-cycle]");
+    hubApplyTheme = applyTheme; hubThemeIdx = () => themeIdx;
     if (prev) prev.addEventListener("click", () => applyTheme(themeIdx - 1));
     if (next) next.addEventListener("click", () => applyTheme(themeIdx + 1));
     if (cyc) cyc.addEventListener("click", () => applyTheme(themeIdx + 1));
@@ -1037,6 +1068,366 @@ void main(){
     try { const id = localStorage.getItem("bf-theme"); const k = THEMES.findIndex(t => t.id === id); if (k > 0) saved = k; } catch (_) {}
     applyTheme(saved, { silent: true });
     if (track && saved) requestAnimationFrame(() => { const c = $$(".pal-card", track)[saved]; if (c) track.scrollLeft = c.offsetLeft - (track.clientWidth - c.clientWidth) / 2; });
+  }
+
+  /* =============================================================
+     12. RECURSOS VISUALES — panel completo
+     ============================================================= */
+  var hubApplyTheme = null, hubThemeIdx = () => 0;
+
+  // --- Tipografías (parejas título + texto) ---
+  const FONTS = [
+    { id: "moderno",    name: "Moderno",     tag: "Limpio · tecnológico", d: ["Space Grotesk", "wght@500;700"], b: ["Inter", "wght@400;600"], dw: 700, dg: "sans-serif", bg: "sans-serif" },
+    { id: "editorial",  name: "Editorial",   tag: "Revista · elegante",   d: ["Playfair Display", "wght@600;800"], b: ["Lato", "wght@400;700"], dw: 800, dg: "serif", bg: "sans-serif" },
+    { id: "minimal",    name: "Minimalista", tag: "Calma · espacio",      d: ["Manrope", "wght@300;700"], b: ["Manrope", "wght@300;700"], dw: 300, dg: "sans-serif", bg: "sans-serif" },
+    { id: "rigido",     name: "Rígido",      tag: "Industrial · deporte", d: ["Bebas Neue", "wght@400"], b: ["Barlow", "wght@400;600"], dw: 400, dg: "sans-serif", bg: "sans-serif" },
+    { id: "artistico",  name: "Artístico",   tag: "Suave · con carácter", d: ["Fraunces", "ital,wght@0,700;1,400"], b: ["Work Sans", "wght@400;600"], dw: 400, ds: "italic", dg: "serif", bg: "sans-serif" },
+    { id: "lujo",       name: "Lujo",        tag: "Clásico · premium",    d: ["Cormorant Garamond", "wght@500;700"], b: ["Montserrat", "wght@400;600"], dw: 600, dg: "serif", bg: "sans-serif" },
+    { id: "retro",      name: "Retro",       tag: "Años 70 · cálido",     d: ["Shrikhand", "wght@400"], b: ["DM Sans", "wght@400;700"], dw: 400, dg: "cursive", bg: "sans-serif" },
+    { id: "tecnico",    name: "Técnico",     tag: "Código · preciso",     d: ["JetBrains Mono", "wght@500;700"], b: ["IBM Plex Sans", "wght@400;600"], dw: 700, dg: "monospace", bg: "sans-serif" },
+    { id: "brutal",     name: "Brutalista",  tag: "Pesado · directo",     d: ["Archivo Black", "wght@400"], b: ["Archivo", "wght@400;600"], dw: 400, dg: "sans-serif", bg: "sans-serif" },
+    { id: "fino",       name: "Fino",        tag: "Delicado · moda",      d: ["Italiana", "wght@400"], b: ["Jost", "wght@300;500"], dw: 400, dg: "serif", bg: "sans-serif" },
+    { id: "juego",      name: "Juego",       tag: "Divertido · gamer",    d: ["Bungee", "wght@400"], b: ["Nunito", "wght@400;700"], dw: 400, dg: "sans-serif", bg: "sans-serif" },
+    { id: "vanguardia", name: "Vanguardia",  tag: "Arte · diseño",        d: ["Syne", "wght@700;800"], b: ["Inter", "wght@400;600"], dw: 800, dg: "sans-serif", bg: "sans-serif" }
+  ];
+  const famQ = (f) => f[0].replace(/ /g, "+") + ":" + f[1];
+  const fontURL = (list) => "https://fonts.googleapis.com/css2?family=" +
+    Array.from(new Set(list.flatMap(f => [famQ(f.d), famQ(f.b)]))).join("&family=") + "&display=swap";
+  let fontsLoaded = false;
+  function loadFonts() {
+    if (fontsLoaded) return; fontsLoaded = true;
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = fontURL(FONTS); document.head.appendChild(l);
+  }
+  const fStack = (f) => ({ d: "'" + f.d[0] + "', " + f.dg, b: "'" + f.b[0] + "', " + f.bg });
+
+  // --- Escalas de tamaño ---
+  const SCALES = [
+    { id: "compacta",    name: "Compacta",    r: 1.125, tag: "Apps y paneles" },
+    { id: "equilibrada", name: "Equilibrada", r: 1.25,  tag: "Webs de negocio" },
+    { id: "editorial",   name: "Editorial",   r: 1.333, tag: "Blogs y revistas" },
+    { id: "impacto",     name: "Impacto",     r: 1.5,   tag: "Portadas con fuerza" },
+    { id: "dorada",      name: "Áurea",       r: 1.618, tag: "Proporción dorada" },
+    { id: "monumental",  name: "Monumental",  r: 1.8,   tag: "Carteles y moda" }
+  ];
+
+  // --- Botones ---
+  const BTNS = [
+    { id: "pildora",   name: "Píldora",    tag: "Moderno",    css: "border-radius:999px;background:var(--accent);color:#141414;" },
+    { id: "recto",     name: "Recto",      tag: "Rígido",     css: "border-radius:2px;background:var(--accent);color:#141414;text-transform:uppercase;letter-spacing:.12em;" },
+    { id: "contorno",  name: "Contorno",   tag: "Minimal",    css: "border-radius:999px;background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);" },
+    { id: "brutal",    name: "Brutal",     tag: "Brutalista", css: "border-radius:0;background:var(--accent);color:#141414;border:2px solid #111;box-shadow:4px 4px 0 #111;" },
+    { id: "cristal",   name: "Cristal",    tag: "Elegante",   css: "border-radius:14px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);" },
+    { id: "subrayado", name: "Subrayado",  tag: "Editorial",  css: "border-radius:0;background:none;color:var(--accent);padding-inline:0;border-bottom:2px solid var(--accent);" },
+    { id: "degradado", name: "Degradado",  tag: "Llamativo",  css: "border-radius:999px;background:linear-gradient(120deg,var(--c1),var(--c2),var(--c3));color:#fff;" },
+    { id: "neon",      name: "Neón",       tag: "Nocturno",   css: "border-radius:999px;background:none;color:var(--accent);box-shadow:0 0 0 1.5px var(--accent),0 0 18px var(--accent);text-shadow:0 0 8px var(--accent);" },
+    { id: "suave",     name: "Suave",      tag: "Amable",     css: "border-radius:12px;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent);" },
+    { id: "flecha",    name: "Con flecha", tag: "Directo",    css: "border-radius:999px;background:var(--accent);color:#141414;} .btn::after{content:' →';" }
+  ];
+
+  // --- Fondos ---
+  const BGS = [
+    { id: "malla",      name: "Malla de color", tag: "Suave · moderno", css: "background:radial-gradient(60% 90% at 85% 10%,var(--c2),transparent 70%),radial-gradient(50% 70% at 100% 100%,var(--c3),transparent 70%),radial-gradient(50% 60% at 0% 100%,var(--c1),transparent 70%),#0e0e0f;" },
+    { id: "aurora",     name: "Aurora",         tag: "Animado",         css: "background:conic-gradient(from var(--a) at 60% 40%,var(--c1),var(--c2),var(--c3),var(--c2),var(--c1));animation:aurora 9s linear infinite;} @property --a{syntax:'<angle>';inherits:false;initial-value:0deg} @keyframes aurora{to{--a:360deg}" },
+    { id: "cuadricula", name: "Cuadrícula",     tag: "Técnico",         css: "background:linear-gradient(var(--c3) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--c3) 1px,transparent 1px) 0 0/22px 22px,#0e0e0f;" },
+    { id: "puntos",     name: "Puntos",         tag: "Minimal",         css: "background:radial-gradient(var(--c3) 1.2px,transparent 1.6px) 0 0/16px 16px,#0e0e0f;" },
+    { id: "rayas",      name: "Rayas",          tag: "Rígido",          css: "background:repeating-linear-gradient(-45deg,var(--c2) 0 10px,transparent 10px 22px),#0e0e0f;" },
+    { id: "ondas",      name: "Ondas",          tag: "Artístico",       css: "background:repeating-radial-gradient(circle at 100% 0%,transparent 0 14px,var(--c3) 14px 15px),#0e0e0f;" },
+    { id: "diagonal",   name: "Corte diagonal", tag: "Atrevido",        css: "background:linear-gradient(135deg,var(--c2) 0 48%,var(--c3) 48% 52%,transparent 52%),#0e0e0f;" },
+    { id: "grano",      name: "Grano",          tag: "Analógico",       css: "background:linear-gradient(160deg,var(--c2),var(--c1));" },
+    { id: "foco",       name: "Foco",           tag: "Escenario",       css: "background:radial-gradient(circle at 50% 120%,var(--c3),var(--c2) 35%,transparent 70%),#0e0e0f;" },
+    { id: "liso",       name: "Liso",           tag: "Sin adornos",     css: "background:#0e0e0f;" }
+  ];
+
+  // --- Punteros ---
+  const CURS = [
+    { id: "original", name: "De la casa", tag: "Punto que invierte el color", css: "width:10px;height:10px;border-radius:50%;background:#fff;mix-blend-mode:difference;" },
+    { id: "punto",    name: "Punto",      tag: "Mínimo",            css: "width:8px;height:8px;border-radius:50%;background:#C49A5A;" },
+    { id: "anillo",   name: "Anillo",     tag: "Elegante · lento",  css: "width:36px;height:36px;border-radius:50%;border:1.5px solid #fff;" },
+    { id: "mira",     name: "Mira",       tag: "Técnico · rígido",  css: "width:30px;height:30px;background:linear-gradient(#fff,#fff) center/1.5px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 1.5px no-repeat;mix-blend-mode:difference;" },
+    { id: "mancha",   name: "Mancha de luz", tag: "Artístico",      css: "width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(196,154,90,.55),transparent 65%);mix-blend-mode:screen;" },
+    { id: "texto",    name: "Etiqueta VER", tag: "Para galerías",   css: "width:64px;height:64px;border-radius:50%;background:#C49A5A;display:grid;place-items:center;font:700 10px sans-serif;letter-spacing:.18em;color:#111;} .cur::after{content:'VER';" },
+    { id: "estela",   name: "Estela",     tag: "Divertido",         css: "width:10px;height:10px;border-radius:50%;background:#C49A5A;" },
+    { id: "flecha",   name: "Flecha propia", tag: "Clásico con estilo", css: "" }
+  ];
+
+  // --- Música generada (bucles) ---
+  const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const nz = (ctx) => ctx.__nz || (ctx.__nz = noiseBuf(ctx, 1));
+  function mKick(ctx, out, t, v) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12); env(g.gain, t, 0.002, v || 0.9, 0.32); o.connect(g).connect(out); o.start(t); o.stop(t + 0.4); }
+  function mNoise(ctx, out, t, v, type, f, dec) { const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = nz(ctx); fl.type = type; fl.frequency.value = f; env(g.gain, t, 0.001, v, dec); s.connect(fl).connect(g).connect(out); s.start(t, Math.random() * 0.5, dec + 0.05); }
+  const mSnare = (ctx, out, t, v) => mNoise(ctx, out, t, v || 0.35, "bandpass", 1800, 0.16);
+  const mHat = (ctx, out, t, v) => mNoise(ctx, out, t, v || 0.12, "highpass", 7000, 0.04);
+  function mNote(ctx, out, type, m, t, dur, v, cut, atk) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = mtof(m);
+    let node = o;
+    if (cut) { const f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cut; o.connect(f); node = f; }
+    const a = atk || 0.01;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    node.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const LOOPS = [
+    { id: "ambiente", name: "Ambiente", tag: "Calma · fondo de web", bpm: 60, bars: 4, build(ctx, out, t0, b) {
+      const ch = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [55, 59, 62, 67]];
+      ch.forEach((c, i) => c.forEach(m => { mNote(ctx, out, "triangle", m, t0 + i * 4 * b, 4.6 * b, 0.05, 1300, 1.2); mNote(ctx, out, "sine", m + 12, t0 + i * 4 * b, 4.2 * b, 0.02, 0, 1.4); }));
+      [76, 74, 72, 69, 72, 74, 76, 79].forEach((m, i) => mNote(ctx, out, "sine", m, t0 + i * 2 * b + b, 1.6, 0.045));
+    } },
+    { id: "lofi", name: "Lo-fi", tag: "Relajado · para estudiar", bpm: 78, bars: 2, build(ctx, out, t0, b) {
+      const ch = [[53, 57, 60, 64], [52, 55, 59, 62]];
+      for (let bar = 0; bar < 2; bar++) {
+        const s = t0 + bar * 4 * b;
+        [0, 2.5].forEach(x => mKick(ctx, out, s + x * b, 0.8));
+        [1, 3].forEach(x => mSnare(ctx, out, s + x * b, 0.22));
+        for (let h = 0; h < 8; h++) mHat(ctx, out, s + h * 0.5 * b + (h % 2 ? 0.07 * b : 0), 0.07);
+        ch[bar].forEach(m => { mNote(ctx, out, "triangle", m, s, 1.8 * b, 0.045, 900, 0.03); mNote(ctx, out, "triangle", m, s + 2.5 * b, 0.8 * b, 0.035, 900, 0.03); });
+        mNote(ctx, out, "sine", ch[bar][0] - 12, s, 1.6 * b, 0.16); mNote(ctx, out, "sine", ch[bar][0] - 12, s + 2.5 * b, 1.2 * b, 0.14);
+      }
+    } },
+    { id: "synthwave", name: "Synthwave", tag: "Neón · años 80", bpm: 100, bars: 2, build(ctx, out, t0, b) {
+      const arps = [[57, 60, 64, 69], [53, 57, 60, 65]];
+      for (let bar = 0; bar < 2; bar++) {
+        const s = t0 + bar * 4 * b;
+        for (let i = 0; i < 16; i++) mNote(ctx, out, "sawtooth", arps[bar][i % 4] + (i % 8 > 3 ? 12 : 0), s + i * 0.25 * b, 0.22 * b, 0.03, 2200);
+        for (let i = 0; i < 8; i++) mNote(ctx, out, "sawtooth", arps[bar][0] - 24, s + i * 0.5 * b, 0.45 * b, 0.07, 500);
+        for (let k = 0; k < 4; k++) mKick(ctx, out, s + k * b, 0.8);
+        [1, 3].forEach(x => mSnare(ctx, out, s + x * b, 0.3));
+      }
+    } },
+    { id: "techno", name: "Techno mínimo", tag: "Moderno · energía", bpm: 124, bars: 2, build(ctx, out, t0, b) {
+      for (let bar = 0; bar < 2; bar++) {
+        const s = t0 + bar * 4 * b;
+        for (let k = 0; k < 4; k++) { mKick(ctx, out, s + k * b, 0.95); mHat(ctx, out, s + (k + 0.5) * b, 0.12); }
+        [1, 3].forEach(x => mNoise(ctx, out, s + x * b, 0.18, "bandpass", 1200, 0.1));
+        [0, 3, 6, 10, 13].forEach((p, i) => mNote(ctx, out, "square", i % 2 ? 72 : 69, s + p * 0.25 * b, 0.09, 0.03, 3000));
+      }
+    } },
+    { id: "zen", name: "Zen", tag: "Spa · bienestar", bpm: 64, bars: 4, build(ctx, out, t0, b) {
+      const pent = [72, 74, 76, 79, 81, 84], seq = [0, -1, 2, -1, 4, 3, -1, 1, 5, -1, 3, -1, 2, -1, 0, -1];
+      seq.forEach((n, i) => { if (n < 0) return; const t = t0 + i * b; mNote(ctx, out, "sine", pent[n], t, 3, 0.06); mNote(ctx, out, "sine", pent[n] + 19, t, 1.2, 0.012); });
+      mNote(ctx, out, "sine", 48, t0, 16 * b, 0.035, 0, 2); mNote(ctx, out, "sine", 55, t0, 16 * b, 0.025, 0, 2);
+    } },
+    { id: "chiptune", name: "8 bits", tag: "Videojuego retro", bpm: 140, bars: 2, build(ctx, out, t0, b) {
+      const mel = [72, 76, 79, 76, 74, 77, 81, 77, 72, 76, 79, 84, 83, 79, 76, 74], bass = [48, 48, 53, 55, 48, 48, 55, 43];
+      mel.forEach((m, i) => mNote(ctx, out, "square", m, t0 + i * 0.5 * b, 0.45 * b, 0.035));
+      bass.forEach((m, i) => mNote(ctx, out, "triangle", m, t0 + i * b, 0.9 * b, 0.12));
+      for (let i = 0; i < 16; i++) mNoise(ctx, out, t0 + i * 0.5 * b, i % 4 === 2 ? 0.18 : 0.06, "highpass", i % 4 === 2 ? 2000 : 8000, 0.05);
+    } }
+  ];
+  const loopDur = (L) => L.bars * 4 * (60 / L.bpm);
+  const music = { id: null, gain: null, timer: 0 };
+  function musicStop() {
+    if (!music.id) return;
+    const ctx = ac(), g = music.gain;
+    if (ctx && g) { g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12); setTimeout(() => { try { g.disconnect(); } catch (_) {} }, 900); }
+    clearTimeout(music.timer); music.id = null; music.gain = null;
+    $$("[data-loop]").forEach(c => c.closest(".hcard").classList.remove("is-playing"));
+    $$("[data-loop]").forEach(btn => btn.classList.remove("is-playing"));
+  }
+  function musicPlay(id) {
+    const L = LOOPS.find(x => x.id === id), ctx = ac();
+    if (!L || !ctx) return;
+    musicStop();
+    const g = ctx.createGain(); g.gain.value = 0.9; g.connect(ctx.destination);
+    music.id = id; music.gain = g;
+    const b = 60 / L.bpm, dur = loopDur(L);
+    let t = ctx.currentTime + 0.08;
+    (function sched() {
+      if (music.gain !== g) return;
+      L.build(ctx, g, t, b); t += dur;
+      music.timer = setTimeout(sched, Math.max(0, t - ctx.currentTime - 0.5) * 1000);
+    })();
+    $$("[data-loop]").forEach(btn => { const on = btn.dataset.loop === id; btn.classList.toggle("is-playing", on); btn.closest(".hcard").classList.toggle("is-playing", on); });
+  }
+  function renderLoop(L) {
+    const O = window.OfflineAudioContext || window.webkitOfflineAudioContext, dur = loopDur(L) * 2;
+    const off = new O(1, Math.ceil(SR * (dur + 1)), SR), m = off.createGain(); m.gain.value = 0.8; m.connect(off.destination);
+    L.build(off, m, 0, 60 / L.bpm); L.build(off, m, loopDur(L), 60 / L.bpm);
+    return off.startRendering();
+  }
+
+  // --- Estado del panel (se recuerda) ---
+  const hub = { font: null, scale: null, btn: null, bgs: null, cur: "original", mode: "dark", tab: "colores" };
+  try { Object.assign(hub, JSON.parse(localStorage.getItem("bf-hub") || "{}")); } catch (_) {}
+  const saveHub = () => { try { localStorage.setItem("bf-hub", JSON.stringify(hub)); } catch (_) {} };
+  const byId = (list, id) => list.find(x => x.id === id);
+
+  function applyHubToMocks() {
+    const f = byId(FONTS, hub.font), s = byId(SCALES, hub.scale);
+    if (f) loadFonts();
+    $$("[data-mock]").forEach(m => {
+      if (f) { const st = fStack(f); m.style.setProperty("--m-display", st.d); m.style.setProperty("--m-body", st.b); m.style.setProperty("--m-dw", f.dw); m.style.setProperty("--m-ds", f.ds || "normal"); }
+      else ["--m-display", "--m-body", "--m-dw", "--m-ds"].forEach(p => m.style.removeProperty(p));
+      if (s) m.style.setProperty("--m-h", "min(" + (0.78 * Math.pow(s.r, 3)).toFixed(2) + "rem, 12vw)"); else m.style.removeProperty("--m-h");
+      if (hub.btn) m.dataset.btn = hub.btn; else delete m.dataset.btn;
+      if (hub.bgs) m.dataset.bgs = hub.bgs; else delete m.dataset.bgs;
+    });
+    const hm = $(".hub-mock"); if (hm) hm.dataset.mode = hub.mode;
+    const mb = $("[data-hub-mode]"); if (mb) mb.textContent = hub.mode === "dark" ? "Ver versión clara" : "Ver versión oscura";
+    if (fineHover) root.dataset.cur = hub.cur || "original";
+    comboText();
+  }
+  function comboText() {
+    const el = $("[data-hub-combo]"); if (!el) return;
+    const T = THEMES[hubThemeIdx()] || { name: "Taller" };
+    const nm = (list, id, def) => (byId(list, id) || { name: def }).name;
+    el.innerHTML = "Paleta <b>" + esc(T.name) + "</b> · Letra <b>" + esc(nm(FONTS, hub.font, "de la casa")) + "</b> · Tamaño <b>" + esc(nm(SCALES, hub.scale, "de la casa")) +
+      "</b> · Botón <b>" + esc(nm(BTNS, hub.btn, "de la casa")) + "</b> · Fondo <b>" + esc(nm(BGS, hub.bgs, "de la casa")) + "</b>";
+  }
+  window.__bfHubCombo = comboText;
+
+  function comboCSS() {
+    const T = THEMES[hubThemeIdx()], f = byId(FONTS, hub.font), s = byId(SCALES, hub.scale), b = byId(BTNS, hub.btn), g = byId(BGS, hub.bgs);
+    let out = "/* Mi combinación — Brito Factory */\n";
+    if (f) out += "/* <link href=\"" + fontURL([f]) + "\" rel=\"stylesheet\"> */\n";
+    out += ":root {\n" + T.colors.map((c, i) => "  --c" + (i + 1) + ": " + c + ";").join("\n") + "\n  --accent: var(--c3);\n";
+    if (f) { const st = fStack(f); out += "  --font-display: " + st.d + ";\n  --font-body: " + st.b + ";\n"; }
+    if (s) for (let i = 0; i <= 5; i++) out += "  --step-" + i + ": " + Math.pow(s.r, i).toFixed(3) + "rem;\n";
+    out += "}\n";
+    if (b) out += ".btn { padding: .8rem 1.5rem; font-weight: 600; " + b.css + " }\n";
+    if (g) out += ".hero { " + g.css + " }\n";
+    return out;
+  }
+
+  const PLAY_ICO = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+  const STOP_ICO = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg>';
+  const act = (attr, id, label, solid) => '<button type="button" class="mini' + (solid ? " mini-solid" : "") + '" ' + attr + '="' + id + '">' + label + "</button>";
+
+  const HUB_TABS = [
+    { id: "colores", name: "Colores", n: () => THEMES.length, render() {
+      return '<div class="hgrid three">' + THEMES.map((t, i) => '<div class="hcard hpal' + (i === hubThemeIdx() ? " is-on" : "") + '" data-theme="' + i + '" role="button" tabindex="0">' +
+        '<div class="hpal-bar">' + t.colors.map(c => '<i style="background:' + c + '"></i>').join("") + '</div><p class="hcard-name">' + esc(t.name) + '</p></div>').join("") + "</div>";
+    } },
+    { id: "tipografias", name: "Tipografías", n: () => FONTS.length, render() {
+      loadFonts();
+      return '<div class="hgrid">' + FONTS.map(f => { const st = fStack(f);
+        return '<div class="hcard' + (hub.font === f.id ? " is-on" : "") + '"><p class="hcard-tag">' + esc(f.tag) + '</p>' +
+          '<div class="font-sample"><span class="fs-big" style="font-family:' + esc(st.d) + ';font-weight:' + f.dw + ';font-style:' + (f.ds || "normal") + '">' + esc(f.name) + '</span>' +
+          '<span class="fs-head" style="font-family:' + esc(st.d) + ';font-weight:' + f.dw + ';font-style:' + (f.ds || "normal") + '">Tu negocio, con tu estilo.</span>' +
+          '<span class="fs-body" style="font-family:' + esc(st.b) + '">' + esc(f.d[0]) + " + " + esc(f.b[0]) + '. El texto largo se lee cómodo y el título tiene carácter.</span></div>' +
+          '<div class="hcard-actions">' + act("data-hub-font", f.id, "Probar", true) + act("data-hub-copyfont", f.id, "Copiar CSS") + "</div></div>"; }).join("") + "</div>";
+    } },
+    { id: "tamanos", name: "Tamaños", n: () => SCALES.length, render() {
+      return '<div class="hgrid">' + SCALES.map(s => '<div class="hcard' + (hub.scale === s.id ? " is-on" : "") + '"><p class="hcard-tag">' + esc(s.tag) + " · ×" + s.r + '</p><p class="hcard-name">' + esc(s.name) + "</p>" +
+        '<div class="scale-ladder">' + [3, 2, 1, 0].map(k => '<span style="font-size:' + (12 * Math.pow(s.r, k)).toFixed(1) + 'px"><small>' + Math.round(16 * Math.pow(s.r, k)) + "px</small>" + ["Texto", "Subtítulo", "Título", "Portada"][k] + "</span>").join("") + "</div>" +
+        '<div class="hcard-actions">' + act("data-hub-scale", s.id, "Probar", true) + act("data-hub-copyscale", s.id, "Copiar CSS") + "</div></div>").join("") + "</div>";
+    } },
+    { id: "botones", name: "Botones", n: () => BTNS.length, render() {
+      return '<div class="hgrid three">' + BTNS.map(b => '<div class="hcard' + (hub.btn === b.id ? " is-on" : "") + '"><div class="bs-stage"><span class="bs" data-btn="' + b.id + '">Reservar</span></div>' +
+        '<p class="hcard-name">' + esc(b.name) + '</p><p class="hcard-tag">' + esc(b.tag) + "</p>" +
+        '<div class="hcard-actions">' + act("data-hub-btn", b.id, "Probar", true) + act("data-hub-copybtn", b.id, "Copiar CSS") + "</div></div>").join("") + "</div>";
+    } },
+    { id: "fondos", name: "Fondos", n: () => BGS.length, render() {
+      return '<div class="hgrid three">' + BGS.map(g => '<div class="hcard' + (hub.bgs === g.id ? " is-on" : "") + '"><div class="bgt" data-bgs="' + g.id + '"></div>' +
+        '<p class="hcard-name">' + esc(g.name) + '</p><p class="hcard-tag">' + esc(g.tag) + "</p>" +
+        '<div class="hcard-actions">' + act("data-hub-bgs", g.id, "Probar", true) + act("data-hub-copybgs", g.id, "Copiar CSS") + "</div></div>").join("") + "</div>";
+    } },
+    { id: "punteros", name: "Punteros", n: () => CURS.length, render() {
+      return (fineHover ? '<p class="hub-note">Pasa el ratón por cada recuadro para probarlo. "Usar en la web" lo deja puesto en toda la página.</p>'
+                        : '<p class="hub-note">Los punteros se ven con ratón, en ordenador. Desde aquí puedes copiar su código igualmente.</p>') +
+        '<div class="hgrid three">' + CURS.map(c => '<div class="hcard' + (hub.cur === c.id ? " is-on" : "") + '"><div class="cur-pad" data-cur-try="' + c.id + '">Pasa el ratón</div>' +
+        '<p class="hcard-name">' + esc(c.name) + '</p><p class="hcard-tag">' + esc(c.tag) + "</p>" +
+        '<div class="hcard-actions">' + (fineHover ? act("data-hub-cur", c.id, "Usar en la web", true) : "") + act("data-hub-copycur", c.id, "Copiar código") + "</div></div>").join("") + "</div>";
+    } },
+    { id: "musica", name: "Música", n: () => LOOPS.length, render() {
+      return '<p class="hub-note">Bucles creados en tu navegador, sin archivos. Escúchalos o descárgalos en .wav para tus vídeos, anuncios o juegos.</p><div class="hgrid">' +
+        LOOPS.map(L => '<div class="hcard' + (music.id === L.id ? " is-playing" : "") + '"><div class="loop-head">' +
+        '<button type="button" class="loop-play' + (music.id === L.id ? " is-playing" : "") + '" data-loop="' + L.id + '" aria-label="Escuchar ' + esc(L.name) + '">' + (music.id === L.id ? STOP_ICO : PLAY_ICO) + "</button>" +
+        '<div class="loop-meta"><p class="hcard-name">' + esc(L.name) + '</p><p class="hcard-tag">' + esc(L.tag) + " · " + L.bpm + ' bpm</p></div></div>' +
+        '<div class="loop-eq" aria-hidden="true">' + "<i></i>".repeat(18) + "</div>" +
+        '<div class="hcard-actions">' + act("data-dl-loop", L.id, "Descargar .wav") + "</div></div>").join("") + "</div>";
+    } },
+    { id: "sonidos", name: "Sonidos", n: () => SOUNDS.length, render: () => storeRender.sonidos() },
+    { id: "iconos", name: "Iconos", n: () => ICONS.length, render: () => storeRender.iconos() },
+    { id: "efectos", name: "Efectos", n: () => FX.length, render: () => storeRender.efectos() }
+  ];
+
+  function snippetCur(c) {
+    if (c.id === "flecha") return "/* Flecha propia */\nhtml, html * {\n  cursor: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M3 2l9 23 3.2-9.6L25 12z' fill='%23C49A5A' stroke='%23111' stroke-width='1.6'/%3E%3C/svg%3E\") 3 2, auto;\n}";
+    return '<div class="cur"></div>\n<style>\n  body { cursor: none; }\n  .cur { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%); ' + c.css + ' }\n</style>\n<script>\n  var c = document.querySelector(".cur"), x = 0, y = 0, tx = 0, ty = 0;\n  addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; });\n  (function f() { x += (tx - x) * .2; y += (ty - y) * .2; c.style.left = x + "px"; c.style.top = y + "px"; requestAnimationFrame(f); })();\n<\/script>';
+  }
+
+  function initHub() {
+    const dlg = $("[data-hub]"), tabsEl = $("[data-hub-tabs]"), pane = $("[data-hub-pane]");
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    applyHubToMocks();
+
+    tabsEl.innerHTML = HUB_TABS.map(t => '<button type="button" role="tab" class="tab" data-hub-tab="' + t.id + '">' + esc(t.name) + " <sup>" + t.n() + "</sup></button>").join("");
+    function showTab(id) {
+      const T = byId(HUB_TABS, id) || HUB_TABS[0];
+      hub.tab = T.id; saveHub();
+      $$("[data-hub-tab]", tabsEl).forEach(b => { const on = b.dataset.hubTab === T.id; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", String(on)); });
+      pane.innerHTML = T.render();
+      mountDemos(pane);
+      if (T.id === "sonidos") requestAnimationFrame(() => drawWaves(pane));
+    }
+    tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-hub-tab]"); if (b) { showTab(b.dataset.hubTab); b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } });
+
+    function rerender() { showTab(hub.tab); }
+    function set(key, val, label) { hub[key] = val; saveHub(); applyHubToMocks(); rerender(); toast(label + " ✓"); ui("tic", 0.12); }
+
+    pane.addEventListener("click", (e) => {
+      const pal = e.target.closest(".hpal");
+      if (pal && hubApplyTheme) { hubApplyTheme(+pal.dataset.theme); return; }
+      const b = e.target.closest("button"); if (!b) return;
+      const d = b.dataset;
+      if (d.hubFont) set("font", d.hubFont, "Letra: " + byId(FONTS, d.hubFont).name);
+      else if (d.hubCopyfont) { const f = byId(FONTS, d.hubCopyfont), st = fStack(f); copy('<link href="' + fontURL([f]) + '" rel="stylesheet">\n<style>\n  :root { --font-display: ' + st.d + "; --font-body: " + st.b + "; }\n  h1, h2, h3 { font-family: var(--font-display); }\n  body { font-family: var(--font-body); }\n</style>", "Tipografía copiada ✓"); }
+      else if (d.hubScale) set("scale", d.hubScale, "Tamaño: " + byId(SCALES, d.hubScale).name);
+      else if (d.hubCopyscale) { const s = byId(SCALES, d.hubCopyscale); let css = ":root {\n"; for (let i = 0; i <= 5; i++) css += "  --step-" + i + ": " + Math.pow(s.r, i).toFixed(3) + "rem;\n"; copy(css + "}\nh1 { font-size: var(--step-5); } h2 { font-size: var(--step-4); } h3 { font-size: var(--step-3); }", "Escala copiada ✓"); }
+      else if (d.hubBtn) set("btn", d.hubBtn, "Botón: " + byId(BTNS, d.hubBtn).name);
+      else if (d.hubCopybtn) { const x = byId(BTNS, d.hubCopybtn); copy(":root { --accent: " + THEMES[hubThemeIdx()].colors[2] + "; }\n.btn { display: inline-block; padding: .8rem 1.5rem; font-weight: 600; " + x.css + " }", "Botón copiado ✓"); }
+      else if (d.hubBgs) set("bgs", d.hubBgs, "Fondo: " + byId(BGS, d.hubBgs).name);
+      else if (d.hubCopybgs) { const g = byId(BGS, d.hubCopybgs), T = THEMES[hubThemeIdx()]; copy(":root { " + T.colors.map((c, i) => "--c" + (i + 1) + ": " + c + ";").join(" ") + " }\n.hero { " + g.css + " }", "Fondo copiado ✓"); }
+      else if (d.hubCur) set("cur", d.hubCur, "Puntero: " + byId(CURS, d.hubCur).name);
+      else if (d.hubCopycur) copy(snippetCur(byId(CURS, d.hubCopycur)), "Puntero copiado ✓");
+      else if (d.loop) { if (music.id === d.loop) musicStop(); else musicPlay(d.loop); rerenderLoops(); }
+      else if (d.dlLoop) { const L = byId(LOOPS, d.dlLoop); toast("Preparando .wav…"); renderLoop(L).then(buf => download(toWav(buf), "bf-musica-" + L.id + ".wav")); }
+      else storeClick(e);
+    });
+    function rerenderLoops() {
+      $$("[data-loop]", pane).forEach(btn => { const on = btn.dataset.loop === music.id; btn.innerHTML = on ? STOP_ICO : PLAY_ICO; btn.classList.toggle("is-playing", on); btn.closest(".hcard").classList.toggle("is-playing", on); });
+    }
+    pane.addEventListener("keydown", (e) => { const pal = e.target.closest(".hpal"); if (pal && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hubApplyTheme && hubApplyTheme(+pal.dataset.theme); } });
+    // Probar puntero al pasar por su recuadro
+    pane.addEventListener("pointerover", (e) => { const p = e.target.closest("[data-cur-try]"); if (p && fineHover) root.dataset.cur = p.dataset.curTry; });
+    pane.addEventListener("pointerout", (e) => { const p = e.target.closest("[data-cur-try]"); if (p && fineHover && !p.contains(e.relatedTarget)) root.dataset.cur = hub.cur || "original"; });
+
+    // Barra de la vista previa
+    $("[data-hub-mode]") && $("[data-hub-mode]").addEventListener("click", () => { hub.mode = hub.mode === "dark" ? "light" : "dark"; saveHub(); applyHubToMocks(); });
+    $("[data-hub-copy-combo]") && $("[data-hub-copy-combo]").addEventListener("click", () => copy(comboCSS(), "Combinación copiada ✓"));
+    const eye = $("[data-hub-eye]"), prev = $("[data-hub-preview]");
+    if (eye && prev) eye.addEventListener("click", () => { prev.hidden = !prev.hidden; eye.setAttribute("aria-pressed", String(!prev.hidden)); });
+    $("[data-hub-want]") && $("[data-hub-want]").addEventListener("click", () => {
+      const ta = $('[data-order] textarea[name="mensaje"]'), box = $('.order-lines input[value="una web"]');
+      if (box) box.checked = true;
+      if (ta) ta.value = "Me gusta esta combinación para mi web: " + ($("[data-hub-combo]") || {}).textContent + ". Mi negocio es…";
+      closeHub();
+      setTimeout(() => { const c = document.getElementById("contacto"); if (c) c.scrollIntoView({ behavior: "smooth" }); }, 400);
+    });
+
+    // Abrir / cerrar (con el botón Atrás del móvil)
+    let fromHistory = false;
+    function openHub(push) {
+      if (!dlg.open) dlg.showModal();
+      root.classList.add("is-locked"); adoptOverlays();
+      showTab(hub.tab || "colores"); dlg.scrollTop = 0;
+      if (push) history.pushState({ bfHub: 1 }, "", "#recursos");
+      ui("barrido", 0.25);
+    }
+    function closeHub() { if (dlg.open) dlg.close(); }
+    $$("[data-hub-open]").forEach(b => b.addEventListener("click", () => openHub(true)));
+    $("[data-hub-close]").addEventListener("click", closeHub);
+    dlg.addEventListener("close", () => {
+      root.classList.remove("is-locked"); adoptOverlays(); musicStop();
+      root.dataset.cur = (fineHover && hub.cur) || "original";
+      if (storeShow) storeShow(storeCurrent);
+      if (!fromHistory && history.state && history.state.bfHub) history.back();
+      fromHistory = false;
+    });
+    addEventListener("popstate", () => {
+      if (location.hash === "#recursos") openHub(false);
+      else if (dlg.open) { fromHistory = true; dlg.close(); }
+    });
+    if (location.hash === "#recursos") { history.replaceState(null, "", location.pathname + location.search); openHub(true); }
   }
 
   /* =============================================================
@@ -1057,6 +1448,7 @@ void main(){
     safe(initStore, "initStore");
     safe(initSoundToggle, "initSoundToggle");
     safe(initOrder, "initOrder");
+    safe(initHub, "initHub");
     requestAnimationFrame(loop);
     root.classList.add("is-ready");
   }

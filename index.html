@@ -15,14 +15,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
 
-  <link rel="stylesheet" href="styles.css?v=20261130g">
+  <link rel="stylesheet" href="styles.css?v=20261130h">
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Franco Brito","jobTitle":"Creador digital — webs, apps, juegos e imagen con IA","brand":{"@type":"Brand","name":"Brito Factory"}}
   </script>
 
-  <script defer src="lib/manifest.js?v=20261130g"></script>
-  <script defer src="main.js?v=20261130g"></script>
+  <script defer src="lib/manifest.js?v=20261130h"></script>
+  <script defer src="main.js?v=20261130h"></script>
 </head>
 <body>
   <a class="skip-link" href="#obra">Saltar al contenido</a>
@@ -46,6 +46,10 @@
       <a href="#proceso">Proceso</a>
     </nav>
     <div class="nav-actions">
+      <button class="hub-btn" type="button" data-hub-open aria-haspopup="dialog">
+        <span class="hub-btn-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Recursos</span>
+      </button>
       <button class="theme-dot" type="button" data-theme-cycle aria-label="Cambiar al siguiente color" title="Siguiente color">
         <span data-theme-swatch></span>
       </button>
@@ -350,6 +354,56 @@
         <div class="post" data-sheet-post></div>
         <div class="sheet-actions" data-sheet-actions></div>
       </div>
+    </div>
+  </dialog>
+
+  <!-- ============ RECURSOS VISUALES (panel completo) ============ -->
+  <dialog class="hub" data-hub aria-labelledby="hub-title">
+    <div class="sheet-top">
+      <button class="sheet-back" type="button" data-hub-close aria-label="Cerrar recursos"><span aria-hidden="true">←</span> Volver</button>
+      <span class="hub-top-title">Recursos visuales</span>
+      <button class="hub-eye" type="button" data-hub-eye aria-pressed="true">Vista previa</button>
+    </div>
+
+    <div class="hub-layout">
+      <aside class="hub-preview" data-hub-preview>
+        <div class="mock hub-mock" data-mock data-mode="dark" role="img" aria-label="Web de ejemplo con tus elecciones">
+          <div class="mock-bar" aria-hidden="true"><i></i><i></i><i></i><span>tunegocio.com</span></div>
+          <div class="mock-site" aria-hidden="true">
+            <div class="mock-nav"><b><i></i>Tu Negocio</b><span>Carta</span><span>Galería</span><span>Contacto</span><em>Reservar</em></div>
+            <div class="mock-hero">
+              <p class="mock-kicker">Abierto desde 2026</p>
+              <h4>Tu negocio,<br>con tu estilo.</h4>
+              <p>Cada cosa que eliges en este panel cambia esta web.</p>
+              <div class="mock-btns"><em>Reservar mesa</em><u>Ver la carta</u></div>
+            </div>
+            <div class="mock-cards">
+              <div><i></i><b>Lo más pedido</b><small>Desde 12 €</small></div>
+              <div><i></i><b>Del día</b><small>Cambia cada día</small></div>
+              <div><i></i><b>Para compartir</b><small>2 personas</small></div>
+            </div>
+            <div class="mock-foot"><span>Abierto hoy · 12:00–23:00</span><span>★ 4,9 en Google</span></div>
+          </div>
+        </div>
+        <div class="hub-combo">
+          <p class="hub-combo-text" data-hub-combo></p>
+          <div class="hub-combo-actions">
+            <button type="button" class="mini" data-hub-mode>Ver versión clara</button>
+            <button type="button" class="mini" data-hub-copy-combo>Copiar mi combinación</button>
+            <button type="button" class="mini mini-solid" data-hub-want>Quiero una web así</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="hub-main">
+        <header class="hub-head">
+          <p class="eyebrow">Brito Factory · Recursos visuales</p>
+          <h2 id="hub-title" class="hub-h">Juega con el estilo<br><em>de tu futura web.</em></h2>
+          <p class="hub-lede">Colores, letras, tamaños, botones, fondos, punteros, música, sonidos, iconos y efectos. Pruébalos en la web de ejemplo, cópialos o descárgalos. Gratis.</p>
+        </header>
+        <div class="hub-tabs" role="tablist" aria-label="Tipo de recurso" data-hub-tabs></div>
+        <div class="hub-pane" data-hub-pane></div>
+      </section>
     </div>
   </dialog>
 
