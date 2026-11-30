@@ -15,6 +15,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#07051a;touch-action
 #stage{position:fixed;left:0;top:0;width:400px;height:720px;transform-origin:0 0;pointer-events:none}
 .ui{pointer-events:auto}
 .hidden{display:none!important}
+.embed #backB{display:none!important}
 button{font-family:inherit;border:0;cursor:pointer;color:#fff;background:none}
 /* Botones de arriba */
 .ibtn{position:absolute;top:14px;width:38px;height:38px;border-radius:12px;background:rgba(10,6,30,.55);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);font-size:15px;font-weight:800;display:grid;place-items:center;backdrop-filter:blur(6px)}
@@ -119,6 +120,9 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 /* ---------- Idioma (sigue al de la web) ---------- */
 const LANG = (() => { let l = ""; try { l = new URLSearchParams(location.search).get("lang") || localStorage.getItem("bf-lang") || ""; } catch (e) {} l = (l || navigator.language || "es").slice(0, 2); return ["es", "pt", "en"].includes(l) ? l : "es"; })();
 document.documentElement.lang = LANG;
+// Dentro de la web de Brito Factory, el botón "Volver" lo pone la propia web
+const EMBED = (() => { try { return window.self !== window.top || new URLSearchParams(location.search).has("embed"); } catch (e) { return true; } })();
+if (EMBED) document.documentElement.classList.add("embed");
 const TX = {
   es: { play: "JUGAR", cont: "Seguir en {h}", sub: "Rompe los letreros de neón y enciende la noche de Lisboa, barrio a barrio.", best: "Récord", hint: "Desliza para mover · toca para lanzar",
         clear: "Barrio iluminado", next: "Siguiente barrio", over: "Apagón", again: "Otra vez", home: "Inicio", pause: "Pausa", resume: "Seguir", quit: "Salir", back: "Volver",

@@ -15,15 +15,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
 
-  <link rel="stylesheet" href="styles.css?v=20261130l">
+  <link rel="stylesheet" href="styles.css?v=20261130m">
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Franco Brito","jobTitle":"Creador digital — webs, apps, juegos e imagen con IA","brand":{"@type":"Brand","name":"Brito Factory"}}
   </script>
 
-  <script defer src="lib/manifest.js?v=20261130l"></script>
-  <script defer src="lib/i18n.js?v=20261130l"></script>
-  <script defer src="main.js?v=20261130l"></script>
+  <script defer src="lib/manifest.js?v=20261130m"></script>
+  <script defer src="lib/i18n.js?v=20261130m"></script>
+  <script defer src="main.js?v=20261130m"></script>
 </head>
 <body>
   <a class="skip-link" href="#obra">Saltar al contenido</a>
@@ -365,6 +365,16 @@
         <div class="sheet-actions" data-sheet-actions></div>
       </div>
     </div>
+  </dialog>
+
+  <!-- ============ JUGAR (los juegos se abren dentro de la web) ============ -->
+  <dialog class="player" data-player aria-labelledby="player-title">
+    <div class="player-top">
+      <button class="sheet-back" type="button" data-player-close aria-label="Volver"><span aria-hidden="true">←</span> Volver</button>
+      <span class="player-title" id="player-title" data-player-title></span>
+      <button class="player-fs" type="button" data-player-fs aria-label="Pantalla completa">⤢</button>
+    </div>
+    <iframe class="player-frame" data-player-frame title="Juego" allow="autoplay; fullscreen; vibrate" loading="eager"></iframe>
   </dialog>
 
   <!-- ============ RECURSOS VISUALES (panel completo) ============ -->

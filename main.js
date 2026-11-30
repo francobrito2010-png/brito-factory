@@ -579,7 +579,7 @@ void main(){
       if (!w) return;
       const visitTop = $("[data-sheet-topvisit]");
       const isGame = w.line === "juego";
-      if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr(isGame ? "playS" : "visitS"); }
+      if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr(isGame ? "playS" : "visitS"); visitTop.dataset.play = isGame ? w.id : ""; }
       const tt = $("[data-sheet-toptitle]"); if (tt) tt.textContent = w.title;
       const cover = $("[data-sheet-cover]");
       cover.innerHTML = artHTML(w);
@@ -596,7 +596,7 @@ void main(){
       $("[data-sheet-summary]").textContent = w.summary || "";
       $("[data-sheet-tags]").innerHTML = (w.tags || []).map(t => "<li>" + esc(t) + "</li>").join("");
       const acts = [];
-      if (w.url) acts.push('<a class="btn btn-solid" href="' + esc(w.url) + '" target="_blank" rel="noopener">' + esc(tr(isGame ? "play" : "visit")) + '</a>');
+      if (w.url) acts.push('<a class="btn btn-solid" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (isGame ? ' data-play="' + esc(w.id) + '"' : '') + '>' + esc(tr(isGame ? "play" : "visit")) + '</a>');
       acts.push('<a class="btn btn-ghost" href="#contacto" data-want="' + esc(w.line) + '">' + esc(tr("want")) + '</a>');
       $("[data-sheet-actions]").innerHTML = acts.join("");
 
@@ -607,7 +607,7 @@ void main(){
           (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : "house")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
           (p.built && p.built.length ? '<section class="post-block"><h4>' + esc(tr("built")) + '</h4><ul class="post-list">' + p.built.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></section>" : "") +
           (p.changes && p.changes.length ? '<section class="post-block"><h4>' + esc(tr("changes")) + '</h4><ol class="post-log">' + p.changes.map(c => "<li><time>" + esc(c.date) + "</time><span>" + esc(c.text) + "</span></li>").join("") + "</ol></section>" : "") +
-          (w.url ? '<div class="post-end"><p>' + esc(tr(isGame ? "seeGame" : "seeIt")) + '</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener">' + esc(tr(isGame ? "playX" : "visitX")) + ' ' + esc(w.title) + " ↗</a></div>" : "");
+          (w.url ? '<div class="post-end"><p>' + esc(tr(isGame ? "seeGame" : "seeIt")) + '</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (isGame ? ' data-play="' + esc(w.id) + '"' : "") + '>' + esc(tr(isGame ? "playX" : "visitX")) + " " + esc(w.title) + (isGame ? "" : " ↗") + "</a></div>" : "");
       }
       sheet.classList.toggle("is-post", !!p);
       sheet.classList.remove("is-scrolled");
@@ -1525,6 +1525,62 @@ void main(){
   }
 
   /* =============================================================
+     12b. JUGAR DENTRO DE LA WEB — los juegos se abren aquí mismo
+     ============================================================= */
+  function initPlayer() {
+    const dlg = $("[data-player]"), title = $("[data-player-title]");
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    let fromHistory = false, currentId = null, frame = $("[data-player-frame]");
+    if (frame) frame.remove(); // se crea nuevo en cada partida (así no ensucia el botón Atrás)
+    function openGame(id, push) {
+      const w = (data.works || []).find(x => x.id === id && x.url);
+      if (!w) return;
+      if (title) title.textContent = w.title;
+      const src = w.url + (w.url.includes("?") ? "&" : "?") + "lang=" + LANG + "&embed=1";
+      if (currentId !== id || !frame || !frame.isConnected) {
+        if (frame) frame.remove();
+        frame = document.createElement("iframe");
+        frame.className = "player-frame"; frame.title = w.title; frame.setAttribute("allow", "autoplay; fullscreen; vibrate");
+        frame.src = src; dlg.appendChild(frame);
+      }
+      currentId = id;
+      if (!dlg.open) dlg.showModal();
+      root.classList.add("is-locked"); adoptOverlays();
+      setTimeout(() => { try { frame.focus(); } catch (_) {} }, 300);
+      if (push) history.pushState({ bfGame: id }, "", "#jugar-" + id);
+    }
+    function closeGame() { if (dlg.open) dlg.close(); }
+    dlg.addEventListener("close", () => {
+      if (frame) { frame.remove(); frame = null; } currentId = null; // para el juego y su música
+      if (!document.querySelector("dialog[open]")) root.classList.remove("is-locked");
+      adoptOverlays();
+      if (!fromHistory && history.state && history.state.bfGame) history.back();
+      fromHistory = false;
+    });
+    $("[data-player-close]").addEventListener("click", closeGame);
+    const fs = $("[data-player-fs]");
+    if (fs) {
+      if (!document.fullscreenEnabled) fs.hidden = true;
+      fs.addEventListener("click", () => { try { if (document.fullscreenElement) document.exitFullscreen(); else dlg.requestFullscreen(); } catch (_) {} });
+    }
+    // Cualquier botón "Jugar" abre el juego aquí, sin salir de la web
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-play]");
+      if (!a || !a.dataset.play) return;
+      e.preventDefault(); openGame(a.dataset.play, true);
+    });
+    // El juego pide cerrarse (su botón Volver)
+    addEventListener("message", (e) => { if (e.origin === location.origin && e.data === "bf-close-game") closeGame(); });
+    addEventListener("popstate", () => {
+      const m = location.hash.match(/^#jugar-(.+)$/);
+      if (m) openGame(decodeURIComponent(m[1]), false);
+      else if (dlg.open) { fromHistory = true; dlg.close(); }
+    });
+    const m = location.hash.match(/^#jugar-(.+)$/);
+    if (m) { history.replaceState(null, "", location.pathname + location.search + "#obra"); openGame(decodeURIComponent(m[1]), true); }
+  }
+
+  /* =============================================================
      13. IDIOMAS — Español · Português · English
      ============================================================= */
   function tr(k) { const D = (window.__I18N__ || {}).dict || {}; return (D[k] && (D[k][LANG] || D[k].es)) || k; }
@@ -1604,6 +1660,7 @@ void main(){
     safe(initSoundToggle, "initSoundToggle");
     safe(initOrder, "initOrder");
     safe(initHub, "initHub");
+    safe(initPlayer, "initPlayer");
     safe(initLang, "initLang");
     requestAnimationFrame(loop);
     root.classList.add("is-ready");

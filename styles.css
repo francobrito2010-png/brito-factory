@@ -1074,6 +1074,25 @@ html[data-cur="flecha"], html[data-cur="flecha"] * {
 }
 .cursor span { transition: width .45s var(--ease-out), height .45s var(--ease-out), margin .45s var(--ease-out), background .3s, transform .45s var(--ease-out), border-color .3s; }
 
+/* ---- Reproductor de juegos (dentro de la web) ---- */
+.player {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: #05030f; color: #fff;
+  display: none; flex-direction: column; overflow: hidden; overscroll-behavior: contain;
+}
+.player[open] { display: flex; animation: sheetIn .45s var(--ease-out); }
+.player::backdrop { background: #05030f; }
+.player-top {
+  flex: 0 0 auto; display: flex; align-items: center; gap: .7rem;
+  padding: .5rem .8rem; padding-top: max(.5rem, env(safe-area-inset-top));
+  background: rgba(8,5,22,.92); border-bottom: 1px solid rgba(255,255,255,.08);
+  --faint: rgba(255,255,255,.22); --fg: #fff; --bg: #05030f;
+}
+.player-top .sheet-back { height: 36px; color: #fff; }
+.player-title { flex: 1; min-width: 0; font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.player-fs { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); color: #fff; font-size: 1rem; }
+.player-frame { flex: 1 1 auto; width: 100%; border: 0; display: block; background: #05030f; }
+
 /* ---- Toast ---- */
 .toast {
   position: fixed; left: 50%; bottom: 1.6rem; z-index: 9500; transform: translate(-50%, 250%);
