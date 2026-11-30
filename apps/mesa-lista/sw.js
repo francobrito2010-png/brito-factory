@@ -1,5 +1,5 @@
 // Mesa Lista — funciona sin conexión (guarda la app la primera vez que se abre)
-const C = "mesa-lista-v1";
+const C = "mesa-lista-v2";
 const FILES = ["./", "./index.html", "./lume.js", "./icon.svg", "./manifest.webmanifest"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

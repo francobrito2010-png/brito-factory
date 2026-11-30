@@ -607,7 +607,7 @@ void main(){
       if (post) {
         post.innerHTML = !p ? "" :
           (p.note ? '<p class="post-note">' + esc(p.note) + "</p>" : "") +
-          (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : kind === "web" ? "house" : "idea")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
+          (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : w.line === "web" ? "house" : "idea")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
           (p.built && p.built.length ? '<section class="post-block"><h4>' + esc(tr("built")) + '</h4><ul class="post-list">' + p.built.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></section>" : "") +
           (p.changes && p.changes.length ? '<section class="post-block"><h4>' + esc(tr("changes")) + '</h4><ol class="post-log">' + p.changes.map(c => "<li><time>" + esc(c.date) + "</time><span>" + esc(c.text) + "</span></li>").join("") + "</ol></section>" : "") +
           (w.url ? '<div class="post-end"><p>' + esc(tr(isGame ? "seeGame" : kind === "web" ? "seeIt" : "tryIt")) + '</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : "") + '>' + esc(tr(isGame ? "playX" : kind === "web" ? "visitX" : L1)) + (kind === "web" || isGame ? " " + esc(w.title) : "") + (playable ? "" : " ↗") + "</a></div>" : "");
