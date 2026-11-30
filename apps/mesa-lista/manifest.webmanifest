@@ -1,0 +1,11 @@
+{
+  "name": "Mesa Lista · Casa Lume",
+  "short_name": "Mesa Lista",
+  "description": "Carta, pedidos e conta na mesa — conceito Brito Factory",
+  "start_url": "./?mesa=7",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E0B0A",
+  "theme_color": "#0E0B0A",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

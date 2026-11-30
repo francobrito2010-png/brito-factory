@@ -579,7 +579,10 @@ void main(){
       if (!w) return;
       const visitTop = $("[data-sheet-topvisit]");
       const isGame = w.line === "juego";
-      if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr(isGame ? "playS" : "visitS"); visitTop.dataset.play = isGame ? w.id : ""; }
+      const playable = ["juego", "app", "software"].includes(w.line) && w.url && !/^https?:/.test(w.url);
+      const kind = isGame ? "game" : w.line === "app" ? "app" : w.line === "software" ? "soft" : "web";
+      const L1 = { game: "play", app: "openApp", soft: "openSoft", web: "visit" }[kind], LS = { game: "playS", app: "openAppS", soft: "openSoftS", web: "visitS" }[kind];
+      if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr(LS); visitTop.dataset.play = playable ? w.id : ""; }
       const tt = $("[data-sheet-toptitle]"); if (tt) tt.textContent = w.title;
       const cover = $("[data-sheet-cover]");
       cover.innerHTML = artHTML(w);
@@ -596,7 +599,7 @@ void main(){
       $("[data-sheet-summary]").textContent = w.summary || "";
       $("[data-sheet-tags]").innerHTML = (w.tags || []).map(t => "<li>" + esc(t) + "</li>").join("");
       const acts = [];
-      if (w.url) acts.push('<a class="btn btn-solid" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (isGame ? ' data-play="' + esc(w.id) + '"' : '') + '>' + esc(tr(isGame ? "play" : "visit")) + '</a>');
+      if (w.url) acts.push('<a class="btn btn-solid" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : '') + '>' + esc(tr(L1)) + '</a>');
       acts.push('<a class="btn btn-ghost" href="#contacto" data-want="' + esc(w.line) + '">' + esc(tr("want")) + '</a>');
       $("[data-sheet-actions]").innerHTML = acts.join("");
 
@@ -604,10 +607,10 @@ void main(){
       if (post) {
         post.innerHTML = !p ? "" :
           (p.note ? '<p class="post-note">' + esc(p.note) + "</p>" : "") +
-          (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : "house")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
+          (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : kind === "web" ? "house" : "idea")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
           (p.built && p.built.length ? '<section class="post-block"><h4>' + esc(tr("built")) + '</h4><ul class="post-list">' + p.built.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></section>" : "") +
           (p.changes && p.changes.length ? '<section class="post-block"><h4>' + esc(tr("changes")) + '</h4><ol class="post-log">' + p.changes.map(c => "<li><time>" + esc(c.date) + "</time><span>" + esc(c.text) + "</span></li>").join("") + "</ol></section>" : "") +
-          (w.url ? '<div class="post-end"><p>' + esc(tr(isGame ? "seeGame" : "seeIt")) + '</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (isGame ? ' data-play="' + esc(w.id) + '"' : "") + '>' + esc(tr(isGame ? "playX" : "visitX")) + " " + esc(w.title) + (isGame ? "" : " ↗") + "</a></div>" : "");
+          (w.url ? '<div class="post-end"><p>' + esc(tr(isGame ? "seeGame" : kind === "web" ? "seeIt" : "tryIt")) + '</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : "") + '>' + esc(tr(isGame ? "playX" : kind === "web" ? "visitX" : L1)) + (kind === "web" || isGame ? " " + esc(w.title) : "") + (playable ? "" : " ↗") + "</a></div>" : "");
       }
       sheet.classList.toggle("is-post", !!p);
       sheet.classList.remove("is-scrolled");
