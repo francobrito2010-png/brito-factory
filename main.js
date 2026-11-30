@@ -812,14 +812,33 @@ void main(){
   function mountDemos(panel) {
     demoTasks = [];
     $$("[data-demo-flex]", panel).forEach(el => demoTasks.push(flexEngine(el, { base: 220, max: 900, radius: 1.3, ease: 0.12 })));
-    $$("[data-demo-magnet]", panel).forEach(el => magnetize(el, 0.32));
+    // Botón magnético: con ratón responde a ti; sin ratón, un cursor falso lo "atrae" solo (como un vídeo)
+    $$("[data-demo-magnet]", panel).forEach(el => {
+      magnetize(el, 0.32);
+      const stage = el.parentElement; let inside = false;
+      stage.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") inside = true; });
+      stage.addEventListener("pointerleave", () => { inside = false; el.style.transform = ""; });
+      const dot = document.createElement("span"); dot.className = "demo-dot"; dot.setAttribute("aria-hidden", "true"); stage.appendChild(dot);
+      let ox = 0, oy = 0;
+      demoTasks.push((t) => {
+        dot.style.opacity = inside ? "0" : "1";
+        if (inside) return;
+        const W = stage.clientWidth, H = stage.clientHeight; if (!W) return;
+        const px = W / 2 + Math.sin(t * 0.9) * W * 0.32, py = H / 2 + Math.sin(t * 1.6) * H * 0.3;
+        dot.style.transform = "translate(" + px + "px," + py + "px)";
+        const dx = px - W / 2, dy = py - H / 2, near = Math.hypot(dx, dy) < 110 ? 1 : 0;
+        ox += (dx * 0.3 * near - ox) * 0.12; oy += (dy * 0.42 * near - oy) * 0.12;
+        el.style.transition = "none"; el.style.transform = "translate(" + ox + "px," + oy + "px)";
+      });
+    });
     $$("[data-demo-mesh]", panel).forEach(cv => {
       const x = cv.getContext("2d"), cols = ["#C49A5A", "#3B2A1A", "#2B3138"];
-      let mx = 0.5, my = 0.5;
-      cv.parentElement.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; });
+      let mx = 0.5, my = 0.5, last = -9;
+      cv.parentElement.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width; my = (e.clientY - r.top) / r.height; last = time; });
       demoTasks.push((t) => {
         const W = cv.width = cv.clientWidth / 2, H = cv.height = cv.clientHeight / 2;
         if (!W || !H) return;
+        if (t - last > 2) { mx += (0.5 + Math.sin(t * 0.7) * 0.45 - mx) * 0.05; my += (0.5 + Math.cos(t * 0.9) * 0.4 - my) * 0.05; }
         x.fillStyle = "#0F0F0E"; x.fillRect(0, 0, W, H);
         cols.forEach((col, i) => {
           const a = t * 0.25 * (1 + i * 0.3) + i * 2.1;
@@ -831,10 +850,12 @@ void main(){
     });
     $$("[data-demo-tone]", panel).forEach(el => {
       const stops = ["#0F0F0E", "#14161A", "#1B1A17", "#E8E3D8", "#1E1712"].map(hex);
-      let target = 0, cur = 0;
-      el.parentElement.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); target = clamp((e.clientX - r.left) / r.width, 0, 1); });
+      let target = 0, cur = 0, last = -9;
+      el.parentElement.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); target = clamp((e.clientX - r.left) / r.width, 0, 1); last = time; });
       const label = el.parentElement.querySelector(".demo-gradient-label");
-      demoTasks.push(() => {
+      if (label && !fineHover) label.textContent = "Así cambia al bajar por la página";
+      demoTasks.push((t) => {
+        if (t - last > 2) target = (Math.sin(t * 0.5) + 1) / 2;
         cur += (target - cur) * 0.08;
         const f = cur * (stops.length - 1), i = Math.min(Math.floor(f), stops.length - 2), c = mix(stops[i], stops[i + 1], smooth(f - i));
         el.style.background = rgbStr(c);
@@ -1306,7 +1327,7 @@ void main(){
           '<div class="hcard-actions">' + act("data-hub-font", f.id, "Probar", true) + act("data-hub-copyfont", f.id, "Copiar CSS") + "</div></div>"; }).join("") + "</div>";
     } },
     { id: "tamanos", name: "Tamaños", n: () => SCALES.length, render() {
-      return '<div class="hgrid">' + SCALES.map(s => '<div class="hcard' + (hub.scale === s.id ? " is-on" : "") + '"><p class="hcard-tag">' + esc(s.tag) + " · ×" + s.r + '</p><p class="hcard-name">' + esc(s.name) + "</p>" +
+      return '<div class="hgrid one">' + SCALES.map(s => '<div class="hcard' + (hub.scale === s.id ? " is-on" : "") + '"><p class="hcard-tag">' + esc(s.tag) + " · ×" + s.r + '</p><p class="hcard-name">' + esc(s.name) + "</p>" +
         '<div class="scale-ladder">' + [3, 2, 1, 0].map(k => '<span style="font-size:' + (12 * Math.pow(s.r, k)).toFixed(1) + 'px"><small>' + Math.round(16 * Math.pow(s.r, k)) + "px</small>" + ["Texto", "Subtítulo", "Título", "Portada"][k] + "</span>").join("") + "</div>" +
         '<div class="hcard-actions">' + act("data-hub-scale", s.id, "Probar", true) + act("data-hub-copyscale", s.id, "Copiar CSS") + "</div></div>").join("") + "</div>";
     } },
@@ -1321,9 +1342,9 @@ void main(){
         '<div class="hcard-actions">' + act("data-hub-bgs", g.id, "Probar", true) + act("data-hub-copybgs", g.id, "Copiar CSS") + "</div></div>").join("") + "</div>";
     } },
     { id: "punteros", name: "Punteros", n: () => CURS.length, render() {
-      return (fineHover ? '<p class="hub-note">Pasa el ratón por cada recuadro para probarlo. "Usar en la web" lo deja puesto en toda la página.</p>'
-                        : '<p class="hub-note">Los punteros se ven con ratón, en ordenador. Desde aquí puedes copiar su código igualmente.</p>') +
-        '<div class="hgrid three">' + CURS.map(c => '<div class="hcard' + (hub.cur === c.id ? " is-on" : "") + '"><div class="cur-pad" data-cur-try="' + c.id + '">Pasa el ratón</div>' +
+      return (fineHover ? '<p class="hub-note">Cada recuadro se mueve solo. Pasa el ratón para probarlo tú. "Usar en la web" lo deja puesto en toda la página.</p>'
+                        : '<p class="hub-note">Así se mueve cada puntero en un ordenador. Copia su código para tu web.</p>') +
+        '<div class="hgrid">' + CURS.map(c => '<div class="hcard' + (hub.cur === c.id ? " is-on" : "") + '"><div class="cur-pad" data-cur-try="' + c.id + '"><span class="pad-target">Botón</span></div>' +
         '<p class="hcard-name">' + esc(c.name) + '</p><p class="hcard-tag">' + esc(c.tag) + "</p>" +
         '<div class="hcard-actions">' + (fineHover ? act("data-hub-cur", c.id, "Usar en la web", true) : "") + act("data-hub-copycur", c.id, "Copiar código") + "</div></div>").join("") + "</div>";
     } },
@@ -1358,7 +1379,60 @@ void main(){
       pane.innerHTML = T.render();
       mountDemos(pane);
       if (T.id === "sonidos") requestAnimationFrame(() => drawWaves(pane));
+      if (T.id === "punteros") mountFakeCursors(pane);
+      dlg.dataset.tab = T.id;
+      dlg.dataset.preview = ["colores", "tipografias", "tamanos", "botones", "fondos"].includes(T.id) ? "on" : "off";
     }
+
+    // Cada recuadro de puntero lleva un cursor falso que se mueve solo y "pasa" por un botón
+    const ARROW = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 2l9 23 3.2-9.6L25 12z" fill="var(--acc)" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    function mountFakeCursors(scope) {
+      $$("[data-cur-try]", scope).forEach((pad, i) => {
+        const m = pad.dataset.curTry, fc = document.createElement("div");
+        fc.className = "fc"; fc.dataset.m = m; fc.setAttribute("aria-hidden", "true");
+        fc.innerHTML = "<span>" + (m === "flecha" ? ARROW : "") + "</span>";
+        pad.appendChild(fc);
+        const trail = [];
+        if (m === "estela") for (let k = 0; k < 5; k++) { const d = document.createElement("i"); d.className = "fc-t"; d.style.opacity = String(0.5 - k * 0.08); d.style.scale = String(1 - k * 0.14); pad.appendChild(d); trail.push({ el: d, x: 0, y: 0 }); }
+        const target = $(".pad-target", pad);
+        let x = 0, y = 0;
+        demoTasks.push((t) => {
+          const W = pad.clientWidth, H = pad.clientHeight; if (!W) return;
+          const tt = t * 0.8 + i * 1.3;
+          const tx = W / 2 + Math.sin(tt) * W * 0.36, ty = H / 2 + Math.sin(tt * 1.9) * H * 0.3;
+          const k = m === "anillo" ? 0.14 : m === "mancha" ? 0.08 : 0.3;
+          x += (tx - x) * k; y += (ty - y) * k;
+          fc.style.transform = "translate(" + x + "px," + y + "px)";
+          const near = Math.hypot(tx - W / 2, ty - H / 2) < 34;
+          fc.classList.toggle("is-hover", near); if (target) target.classList.toggle("is-near", near);
+          let px = tx, py = ty;
+          trail.forEach(p => { p.x += (px - p.x) * 0.35; p.y += (py - p.y) * 0.35; px = p.x; py = p.y; p.el.style.transform = "translate(" + p.x + "px," + p.y + "px)"; });
+        });
+      });
+    }
+
+    // Explora: Webs, Apps, Juegos… directos a la obra
+    const EX_ICON = { web: "app", app: "capas", juego: "mando", software: "terminal", imagen: "imagen", publicidad: "megafono" };
+    const exGrid = $("[data-explore]");
+    if (exGrid) {
+      exGrid.innerHTML = (data.lines || []).map((l, i) => {
+        const n = (data.works || []).filter(w => w.line === l.id && w.status !== "fabricando").length;
+        const ic = ICONS.find(x => x[0] === EX_ICON[l.id]);
+        return '<button type="button" class="ex-tile" data-ex="' + esc(l.id) + '" style="--d:' + (-i * 0.9) + 's">' + (ic ? ICON_WRAP(ic[2]) : "") +
+          "<span><b>" + esc(l.name) + "</b><br><small>" + (n ? n + (n === 1 ? " trabajo" : " trabajos") : "Próximamente") + "</small></span></button>";
+      }).join("");
+    }
+    function goTo(id, line) {
+      closeHub();
+      setTimeout(() => {
+        if (line) setFilter(line);
+        const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 380);
+    }
+    dlg.addEventListener("click", (e) => {
+      const ex = e.target.closest("[data-ex]"); if (ex) { goTo("obra", ex.dataset.ex); return; }
+      const go = e.target.closest("[data-go]"); if (go) goTo(go.dataset.go, go.dataset.go === "obra" ? "all" : null);
+    });
     tabsEl.addEventListener("click", (e) => { const b = e.target.closest("[data-hub-tab]"); if (b) { showTab(b.dataset.hubTab); b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } });
 
     function rerender() { showTab(hub.tab); }

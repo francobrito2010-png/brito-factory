@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Brito Factory — Franco Brito · Webs, apps, juegos e imagen con IA</title>
   <meta name="description" content="Soy Franco Brito. Fabrico webs, apps, juegos, software, imágenes y publicidad con inteligencia artificial y criterio. Y dejo herramientas gratis para que las uses.">
   <meta name="theme-color" content="#0F0F0E">
@@ -15,14 +15,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
 
-  <link rel="stylesheet" href="styles.css?v=20261130h">
+  <link rel="stylesheet" href="styles.css?v=20261130i">
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Franco Brito","jobTitle":"Creador digital — webs, apps, juegos e imagen con IA","brand":{"@type":"Brand","name":"Brito Factory"}}
   </script>
 
-  <script defer src="lib/manifest.js?v=20261130h"></script>
-  <script defer src="main.js?v=20261130h"></script>
+  <script defer src="lib/manifest.js?v=20261130i"></script>
+  <script defer src="main.js?v=20261130i"></script>
 </head>
 <body>
   <a class="skip-link" href="#obra">Saltar al contenido</a>
@@ -395,15 +395,27 @@
         </div>
       </aside>
 
-      <section class="hub-main">
+      <section class="hub-intro">
+        <!-- Explora: todo lo que fabrico, a un toque -->
+        <nav class="explore" aria-label="Explora el taller">
+          <p class="eyebrow">Explora el taller</p>
+          <div class="explore-grid" data-explore></div>
+          <div class="explore-links">
+            <button type="button" class="chip" data-go="obra">Toda la obra</button>
+            <button type="button" class="chip" data-go="color">Color</button>
+            <button type="button" class="chip" data-go="almacen">Almacén</button>
+            <button type="button" class="chip" data-go="proceso">Proceso</button>
+            <button type="button" class="chip chip-acc" data-go="contacto">Contrátame</button>
+          </div>
+        </nav>
         <header class="hub-head">
-          <p class="eyebrow">Brito Factory · Recursos visuales</p>
-          <h2 id="hub-title" class="hub-h">Juega con el estilo<br><em>de tu futura web.</em></h2>
-          <p class="hub-lede">Colores, letras, tamaños, botones, fondos, punteros, música, sonidos, iconos y efectos. Pruébalos en la web de ejemplo, cópialos o descárgalos. Gratis.</p>
+          <p class="eyebrow">Recursos visuales</p>
+          <h2 id="hub-title" class="hub-h">Juega con el estilo <em>de tu futura web.</em></h2>
+          <p class="hub-lede">Pruébalo en la web de ejemplo, cópialo o descárgalo. Gratis.</p>
         </header>
         <div class="hub-tabs" role="tablist" aria-label="Tipo de recurso" data-hub-tabs></div>
-        <div class="hub-pane" data-hub-pane></div>
       </section>
+      <div class="hub-pane" data-hub-pane></div>
     </div>
   </dialog>
 
