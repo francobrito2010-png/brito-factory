@@ -1,0 +1,354 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Brito Factory — Franco Brito · Webs, apps, juegos e imagen con IA</title>
+  <meta name="description" content="Soy Franco Brito. Fabrico webs, apps, juegos, software, imágenes y publicidad con inteligencia artificial y criterio. Y dejo herramientas gratis para que las uses.">
+  <meta name="theme-color" content="#0F0F0E">
+  <meta property="og:title" content="Brito Factory — Franco Brito">
+  <meta property="og:description" content="Webs, apps, juegos, software, imágenes y publicidad. Fabricado con IA y criterio.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap">
+
+  <link rel="stylesheet" href="styles.css?v=20261130f">
+
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Franco Brito","jobTitle":"Creador digital — webs, apps, juegos e imagen con IA","brand":{"@type":"Brand","name":"Brito Factory"}}
+  </script>
+
+  <script defer src="lib/manifest.js?v=20261130f"></script>
+  <script defer src="main.js?v=20261130f"></script>
+</head>
+<body>
+  <a class="skip-link" href="#obra">Saltar al contenido</a>
+
+  <!-- Fondo orgánico (WebGL). Si no carga, queda el color plano. -->
+  <canvas class="field" data-field aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" data-cursor aria-hidden="true"><span></span></div>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav" data-nav>
+    <a class="nav-logo" href="#top" aria-label="Brito Factory, inicio">
+      <span class="mono-mark">BF</span>
+      <span class="nav-name">Brito Factory</span>
+    </a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#color">Color</a>
+      <a href="#lineas">Líneas</a>
+      <a href="#obra">Obra</a>
+      <a href="#almacen">Almacén</a>
+      <a href="#proceso">Proceso</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="theme-dot" type="button" data-theme-cycle aria-label="Cambiar al siguiente color" title="Siguiente color">
+        <span data-theme-swatch></span>
+      </button>
+      <button class="sound-toggle" type="button" data-sound-toggle aria-pressed="false">
+        <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="sound-label">Sonido</span>
+      </button>
+      <a class="btn btn-solid" href="#contacto" data-magnetic>Contrátame</a>
+    </div>
+  </header>
+
+  <!-- Indicador de sección -->
+  <div class="rail" aria-hidden="true">
+    <span class="rail-num" data-rail-num>01</span>
+    <span class="rail-line"><i data-rail-fill></i></span>
+    <span class="rail-name" data-rail-name>Portada</span>
+  </div>
+
+  <main id="top">
+
+    <!-- ============ 01 · HERO ============ -->
+    <section class="hero tone" data-role="base" data-name="Portada"
+      data-bg="#0F0F0E" data-fg="#ECE7DD" data-acc="#C49A5A">
+      <p class="eyebrow hero-eyebrow">
+        <span class="dot" aria-hidden="true"></span>
+        Franco Brito — taller abierto
+      </p>
+
+      <h1 class="hero-title" aria-label="Brito Factory">
+        <span class="flex-line flex-italic" data-flex data-base="180" data-max="820">Brito</span>
+        <span class="flex-line" data-flex data-base="260" data-max="900">Factory</span>
+      </h1>
+
+      <div class="hero-foot">
+        <p class="hero-lede">
+          Fabrico <b>webs, apps, juegos, software, imágenes y publicidad</b>.
+          La inteligencia artificial es mi herramienta; el criterio lo pongo yo.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-solid" href="#contacto" data-magnetic>Contrátame</a>
+          <a class="btn btn-ghost" href="#almacen" data-magnetic>Entrar al almacén</a>
+        </div>
+      </div>
+
+      <p class="hero-hint" aria-hidden="true">Pasa el cursor por las letras</p>
+    </section>
+
+    <!-- ============ 02 · COLOR ============ -->
+    <section id="color" class="palette tone" data-role="deep" data-name="Color"
+      data-bg="#121212" data-fg="#ECE7DD" data-acc="#C49A5A">
+      <header class="sec-head sec-head-row" data-reveal>
+        <div>
+          <p class="eyebrow">02 — Color del taller</p>
+          <h2 class="sec-title">Elige un color.<br><em>La casa entera cambia.</em></h2>
+        </div>
+        <div class="pal-controls">
+          <p class="pal-now">Ahora: <b data-theme-name>Taller</b></p>
+          <div class="pal-arrows">
+            <button type="button" class="pal-arrow" data-pal-prev aria-label="Paleta anterior">←</button>
+            <button type="button" class="pal-arrow" data-pal-next aria-label="Paleta siguiente">→</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="pal-track" data-pal-track role="listbox" aria-label="Paletas de color">
+        <noscript><p>Activa JavaScript para cambiar los colores de la web.</p></noscript>
+      </div>
+      <p class="pal-hint">Toca una tarjeta para aplicarla · toca un código para copiarlo</p>
+
+      <div class="mock-wrap">
+        <div class="mock-copy" data-reveal>
+          <p class="eyebrow">Tu futura web</p>
+          <h3 class="mock-title">Estos colores pueden<br>ser los de <em>tu web</em>.</h3>
+          <p class="mock-text">
+            Cada paleta del carrusel está pensada para usarse en una página real.
+            Cambia de color arriba y mira, aquí al lado, cómo quedaría la tuya.
+          </p>
+          <div class="mock-modes" role="group" aria-label="Versión de la web de ejemplo">
+            <button type="button" class="chip is-on" data-mock-mode="dark">Versión oscura</button>
+            <button type="button" class="chip" data-mock-mode="light">Versión clara</button>
+          </div>
+          <a class="btn btn-solid" href="#contacto" data-want-palette data-magnetic>Quiero mi web en <span data-theme-name>Taller</span></a>
+        </div>
+
+        <div class="mock" data-mock data-mode="dark" role="img" aria-label="Ejemplo de una web con la paleta elegida">
+          <div class="mock-bar" aria-hidden="true"><i></i><i></i><i></i><span>tunegocio.com</span></div>
+          <div class="mock-site" aria-hidden="true">
+            <div class="mock-nav"><b><i></i>Tu Negocio</b><span>Carta</span><span>Galería</span><span>Contacto</span><em>Reservar</em></div>
+            <div class="mock-hero">
+              <p class="mock-kicker">Abierto desde 2026</p>
+              <h4>Tu negocio,<br>con tu color.</h4>
+              <p>Así se vería tu página con esta paleta.</p>
+              <div class="mock-btns"><em>Reservar mesa</em><u>Ver la carta</u></div>
+            </div>
+            <div class="mock-cards">
+              <div><i></i><b>Lo más pedido</b><small>Desde 12 €</small></div>
+              <div><i></i><b>Del día</b><small>Cambia cada día</small></div>
+              <div><i></i><b>Para compartir</b><small>2 personas</small></div>
+            </div>
+            <div class="mock-foot"><span>Abierto hoy · 12:00–23:00</span><span>★ 4,9 en Google</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 · LÍNEAS ============ -->
+    <section id="lineas" class="lines tone" data-role="deep" data-name="Líneas"
+      data-bg="#14161A" data-fg="#E6E6E2" data-acc="#C49A5A">
+      <header class="sec-head" data-reveal>
+        <p class="eyebrow">03 — Líneas de producción</p>
+        <h2 class="sec-title">Seis cosas que salen<br>de este taller.</h2>
+      </header>
+
+      <ol class="line-list" data-line-list>
+        <li><a href="#obra" data-line="web"><span class="ln-num">01</span><span class="ln-name">Webs</span><span class="ln-hint">Páginas que venden mientras duermes.</span><span class="ln-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="#obra" data-line="app"><span class="ln-num">02</span><span class="ln-name">Apps</span><span class="ln-hint">Herramientas que caben en el bolsillo.</span><span class="ln-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="#obra" data-line="juego"><span class="ln-num">03</span><span class="ln-name">Juegos</span><span class="ln-hint">Pequeños mundos jugables en el navegador.</span><span class="ln-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="#obra" data-line="software"><span class="ln-num">04</span><span class="ln-name">Software</span><span class="ln-hint">Sistemas internos, paneles, automatizaciones.</span><span class="ln-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="#obra" data-line="imagen"><span class="ln-num">05</span><span class="ln-name">Imágenes</span><span class="ln-hint">Visuales generados y dirigidos con criterio.</span><span class="ln-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="#obra" data-line="publicidad"><span class="ln-num">06</span><span class="ln-name">Publicidad</span><span class="ln-hint">Piezas para anuncios, redes y campañas.</span><span class="ln-arrow" aria-hidden="true">→</span></a></li>
+      </ol>
+    </section>
+
+    <!-- ============ 03 · OBRA ============ -->
+    <section id="obra" class="work tone" data-role="warm" data-name="Obra"
+      data-bg="#1B1A17" data-fg="#ECE7DD" data-acc="#C49A5A">
+      <header class="sec-head sec-head-row" data-reveal>
+        <div>
+          <p class="eyebrow">04 — Obra</p>
+          <h2 class="sec-title">Lo que ya salió<br>de la línea.</h2>
+        </div>
+        <div class="filters" role="toolbar" aria-label="Filtrar por línea" data-filters>
+          <button type="button" class="chip is-on" data-filter="all">Todo</button>
+          <button type="button" class="chip" data-filter="web">Webs</button>
+          <button type="button" class="chip" data-filter="app">Apps</button>
+          <button type="button" class="chip" data-filter="juego">Juegos</button>
+          <button type="button" class="chip" data-filter="software">Software</button>
+          <button type="button" class="chip" data-filter="imagen">Imágenes</button>
+          <button type="button" class="chip" data-filter="publicidad">Publicidad</button>
+        </div>
+      </header>
+
+      <div class="work-grid" data-works>
+        <noscript>
+          <ul class="noscript-list">
+            <li>B'Live Lounge Bar — Web entregada (2026)</li>
+            <li>Cervejaria da Ribeirada — Boceto web (2026)</li>
+            <li>Shisha Store Amadora — Web (2026)</li>
+            <li>Tienda dropshipping — Web (2026)</li>
+          </ul>
+        </noscript>
+      </div>
+
+      <div class="work-foot" data-reveal>
+        <p>¿Tu proyecto no encaja en ninguna línea? Abro una nueva.</p>
+        <a class="btn btn-solid" href="#contacto" data-magnetic>Encárgame algo</a>
+      </div>
+    </section>
+
+    <!-- ============ 04 · ALMACÉN ============ -->
+    <section id="almacen" class="store tone" data-role="light" data-name="Almacén"
+      data-bg="#E8E3D8" data-fg="#141412" data-acc="#8A6A35">
+      <header class="sec-head sec-head-row" data-reveal>
+        <div>
+          <p class="eyebrow">05 — Almacén</p>
+          <h2 class="sec-title">Llévate lo que<br>necesites.</h2>
+        </div>
+        <p class="sec-lede">
+          Iconos, sonidos, efectos y paletas que fabrico mientras trabajo.
+          Gratis: cópialos, descárgalos, úsalos. El almacén crece cada mes.
+        </p>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="Tipo de recurso" data-tabs>
+        <button role="tab" type="button" class="tab is-on" aria-selected="true" data-tab="iconos">Iconos <sup data-count="iconos"></sup></button>
+        <button role="tab" type="button" class="tab" aria-selected="false" data-tab="sonidos">Sonidos <sup data-count="sonidos"></sup></button>
+        <button role="tab" type="button" class="tab" aria-selected="false" data-tab="efectos">Efectos <sup data-count="efectos"></sup></button>
+        <button role="tab" type="button" class="tab" aria-selected="false" data-tab="paletas">Paletas <sup data-count="paletas"></sup></button>
+      </div>
+
+      <div class="store-panel" data-store>
+        <noscript><p>El almacén necesita JavaScript activado para copiar y descargar recursos.</p></noscript>
+      </div>
+    </section>
+
+    <!-- ============ 05 · PROCESO ============ -->
+    <section id="proceso" class="process tone" data-role="light2" data-name="Proceso"
+      data-bg="#D9D2C3" data-fg="#141412" data-acc="#8A6A35">
+      <header class="sec-head" data-reveal>
+        <p class="eyebrow">06 — Proceso</p>
+        <h2 class="sec-title">Tres pasos.<br>Sin humo.</h2>
+      </header>
+      <ol class="steps">
+        <li data-reveal>
+          <span class="step-num">01</span>
+          <h3>Me cuentas</h3>
+          <p>Qué vendes, a quién y qué te frena. Un mensaje basta para empezar.</p>
+        </li>
+        <li data-reveal>
+          <span class="step-num">02</span>
+          <h3>Te enseño una muestra</h3>
+          <p>Antes de pagar nada, ves una primera versión real hecha para ti.</p>
+        </li>
+        <li data-reveal>
+          <span class="step-num">03</span>
+          <h3>La ajustamos y sale</h3>
+          <p>Pulimos juntos hasta que sea tuya. Después, publicada y funcionando.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ 06 · SOBRE MÍ ============ -->
+    <section id="sobre" class="about tone" data-role="rich" data-name="Taller"
+      data-bg="#1E1712" data-fg="#EFE6DA" data-acc="#C49A5A">
+      <div class="about-grid">
+        <figure class="about-photo" data-reveal>
+          <!-- ⚠ Sustituye por tu foto: assets/img/franco.webp -->
+          <div class="photo-slot">
+            <span class="mono-mark big">FB</span>
+            <figcaption>Tu foto aquí</figcaption>
+          </div>
+        </figure>
+        <div class="about-copy" data-reveal>
+          <p class="eyebrow">07 — Quién está detrás</p>
+          <h2 class="sec-title">No me llamo<br>programador.<br><em>Me llamo fabricante.</em></h2>
+          <p>
+            Soy Franco Brito. Construyo cosas digitales para negocios y personas
+            que quieren verse mejor de lo que hoy se ven. Uso inteligencia
+            artificial como otros usan una fresadora: rápido, preciso, y siempre
+            con una mano humana decidiendo.
+          </p>
+          <p>
+            Por eso puedo enseñarte una muestra antes de que pagues, y por eso
+            este taller no se limita a webs: si se puede fabricar en pantalla,
+            lo fabrico.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 · CONTACTO ============ -->
+    <section id="contacto" class="contact tone" data-role="base" data-name="Contacto"
+      data-bg="#0F0F0E" data-fg="#ECE7DD" data-acc="#C49A5A">
+      <p class="eyebrow">08 — Encargos</p>
+      <h2 class="contact-title" aria-label="¿Fabricamos algo?">
+        <span class="flex-line" data-flex data-base="220" data-max="880">¿Fabricamos</span>
+        <span class="flex-line flex-italic" data-flex data-base="160" data-max="820">algo?</span>
+      </h2>
+
+      <form class="order" data-order novalidate>
+        <fieldset class="order-lines">
+          <legend>Necesito…</legend>
+          <label><input type="checkbox" name="que" value="una web"><span>Web</span></label>
+          <label><input type="checkbox" name="que" value="una app"><span>App</span></label>
+          <label><input type="checkbox" name="que" value="un juego"><span>Juego</span></label>
+          <label><input type="checkbox" name="que" value="software a medida"><span>Software</span></label>
+          <label><input type="checkbox" name="que" value="imágenes"><span>Imágenes</span></label>
+          <label><input type="checkbox" name="que" value="publicidad"><span>Publicidad</span></label>
+        </fieldset>
+        <div class="order-fields">
+          <label class="field-row">
+            <span>Tu nombre</span>
+            <input type="text" name="nombre" autocomplete="name" required>
+          </label>
+          <label class="field-row">
+            <span>Tu negocio o idea</span>
+            <textarea name="mensaje" rows="3" required></textarea>
+          </label>
+        </div>
+        <div class="order-send">
+          <button type="submit" class="btn btn-solid btn-big" data-magnetic>Enviar por WhatsApp</button>
+          <p class="order-note" data-order-note>Te respondo en persona, no un bot.</p>
+        </div>
+      </form>
+
+      <footer class="foot">
+        <span>© <span data-year>2026</span> Brito Factory · Franco Brito</span>
+        <span class="foot-links">
+          <a href="#" data-instagram target="_blank" rel="noopener">Instagram</a>
+          <a href="#" data-email>Email</a>
+          <a href="#top">Arriba ↑</a>
+        </span>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Detalle de proyecto -->
+  <dialog class="sheet" data-sheet aria-labelledby="sheet-title">
+    <div class="sheet-inner">
+      <button class="sheet-close" type="button" data-sheet-close aria-label="Cerrar">×</button>
+      <div class="sheet-cover" data-sheet-cover></div>
+      <div class="sheet-body">
+        <p class="eyebrow" data-sheet-meta></p>
+        <h3 id="sheet-title" data-sheet-title></h3>
+        <p data-sheet-summary></p>
+        <ul class="tags" data-sheet-tags></ul>
+        <div class="thumbs" data-sheet-gallery hidden></div>
+        <div class="post" data-sheet-post></div>
+        <div class="sheet-actions" data-sheet-actions></div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+</body>
+</html>
