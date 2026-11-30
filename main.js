@@ -535,9 +535,18 @@ void main(){
     if (!sheet || typeof sheet.showModal !== "function") return;
     $("[data-works]").addEventListener("click", (e) => {
       const card = e.target.closest(".card");
-      if (!card) return;
-      const w = data.works.find(x => x.id === card.dataset.id);
+      if (card) openWork(card.dataset.id, true);
+    });
+
+    // Página completa del proyecto. "push" = añade un paso al historial
+    // para que el botón Atrás del móvil la cierre (y el enlace se pueda compartir).
+    let closingFromHistory = false;
+    function openWork(id, push) {
+      const w = data.works.find(x => x.id === id);
       if (!w) return;
+      const visitTop = $("[data-sheet-topvisit]");
+      if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; }
+      const tt = $("[data-sheet-toptitle]"); if (tt) tt.textContent = w.title;
       const cover = $("[data-sheet-cover]");
       cover.innerHTML = artHTML(w);
       const gal = $("[data-sheet-gallery]");
@@ -567,26 +576,60 @@ void main(){
           (w.url ? '<div class="post-end"><p>¿Quieres verla funcionando?</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener">Visitar ' + esc(w.title) + " ↗</a></div>" : "");
       }
       sheet.classList.toggle("is-post", !!p);
-      sheet.showModal();
+      sheet.classList.remove("is-scrolled");
+      if (!sheet.open) sheet.showModal();
+      root.classList.add("is-locked");
       sheet.scrollTop = 0;
+      const back = $("[data-sheet-close]"); if (back) back.focus({ preventScroll: true });
+      if (push) history.pushState({ bfWork: id }, "", "#proyecto-" + id);
       ui("barrido", 0.25);
+    }
+
+    function closeWork() { if (sheet.open) sheet.close(); }
+
+    sheet.addEventListener("close", () => {
+      root.classList.remove("is-locked");
+      // Si se cerró con el botón Volver o Escape, quitamos el paso del historial
+      if (!closingFromHistory && history.state && history.state.bfWork) history.back();
+      closingFromHistory = false;
     });
+    addEventListener("popstate", () => {
+      const m = location.hash.match(/^#proyecto-(.+)$/);
+      if (m) openWork(decodeURIComponent(m[1]), false);
+      else if (sheet.open) { closingFromHistory = true; sheet.close(); }
+    });
+    // La barra de arriba muestra el título al bajar
+    sheet.addEventListener("scroll", () => sheet.classList.toggle("is-scrolled", sheet.scrollTop > 220), { passive: true });
+
     sheet.addEventListener("click", (e) => {
-      if (e.target === sheet || e.target.closest("[data-sheet-close]")) sheet.close();
+      if (e.target.closest("[data-sheet-close]")) { closeWork(); return; }
       const th = e.target.closest(".thumb");
       if (th) {
         $$(".thumb", sheet).forEach(t => t.classList.toggle("is-on", t === th));
         const img = $("[data-sheet-cover] img");
-        if (img) vt(() => { img.src = th.dataset.src; img.alt = th.dataset.alt; });
+        if (img) {
+          img.style.transition = "opacity .25s"; img.style.opacity = "0";
+          setTimeout(() => { img.src = th.dataset.src; img.alt = th.dataset.alt; img.onload = () => (img.style.opacity = "1"); }, 200);
+        }
+        sheet.scrollTo({ top: 0, behavior: "smooth" });
       }
       const want = e.target.closest("[data-want]");
       if (want) {
-        sheet.close();
+        e.preventDefault();
         const map = { web: "una web", app: "una app", juego: "un juego", software: "software a medida", imagen: "imágenes", publicidad: "publicidad" };
         const box = $('.order-lines input[value="' + map[want.dataset.want] + '"]');
         if (box) box.checked = true;
+        closeWork();
+        setTimeout(() => { const c = document.getElementById("contacto"); if (c) c.scrollIntoView({ behavior: "smooth" }); }, 400);
       }
     });
+
+    // Enlace directo: …/brito-factory/#proyecto-blive abre el proyecto
+    const m = location.hash.match(/^#proyecto-(.+)$/);
+    if (m) {
+      history.replaceState(null, "", location.pathname + location.search + "#obra");
+      openWork(decodeURIComponent(m[1]), true);
+    }
   }
 
   /* =============================================================
