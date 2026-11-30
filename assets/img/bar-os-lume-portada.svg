@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="top" cx="50%" cy="0%" r="75%"><stop offset="0" stop-color="#96160A" stop-opacity=".7"/><stop offset=".6" stop-color="#0D0B0B" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#211B1C"/><stop offset=".7" stop-color="#171314"/></linearGradient>
+    <linearGradient id="adm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2a14"/><stop offset=".7" stop-color="#171314"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="28" stdDeviation="28" flood-color="#000" flood-opacity=".65"/></filter>
+  </defs>
+  <rect width="1200" height="900" fill="#0D0B0B"/>
+  <rect width="1200" height="900" fill="url(#top)"/>
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="640" y="132" font-size="58" font-weight="900" fill="#fff" letter-spacing="2">🔥 CASA <tspan fill="#E5392B">LUME</tspan></text>
+    <text x="640" y="172" font-size="16" font-weight="700" fill="#9B9298" letter-spacing="8">BAR OS · STOCK · ESCÁNER · RECETARIO</text>
+    <text x="600" y="232" font-size="15" font-weight="800" fill="#9B9298" letter-spacing="5">¿QUIÉN ERES?</text>
+  </g>
+  <!-- Tarjetas de usuario -->
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" filter="url(#sh)">
+    <g transform="translate(240 262)">
+      <rect width="170" height="190" rx="22" fill="url(#adm)" stroke="#E8A33D" stroke-opacity=".55" stroke-width="2"/>
+      <circle cx="85" cy="74" r="38" fill="#E8A33D"/><text x="85" y="88" font-size="36" font-weight="900" fill="#fff">A</text>
+      <text x="85" y="144" font-size="18" font-weight="900" fill="#fff" letter-spacing="1">ADMIN</text>
+      <text x="85" y="168" font-size="11" font-weight="800" fill="#E8A33D" letter-spacing="3">ADMIN</text>
+    </g>
+    <g transform="translate(430 262)">
+      <rect width="170" height="190" rx="22" fill="url(#tile)" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+      <circle cx="85" cy="74" r="38" fill="#4F8FDE"/><text x="85" y="88" font-size="36" font-weight="900" fill="#fff">C</text>
+      <text x="85" y="144" font-size="18" font-weight="900" fill="#fff" letter-spacing="1">CARLOS</text>
+      <text x="85" y="168" font-size="11" font-weight="800" fill="#9B9298" letter-spacing="3">EMPLEADO</text>
+    </g>
+    <g transform="translate(620 262)">
+      <rect width="170" height="190" rx="22" fill="url(#tile)" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+      <circle cx="85" cy="74" r="38" fill="#F27FA5"/><text x="85" y="88" font-size="36" font-weight="900" fill="#fff">S</text>
+      <text x="85" y="144" font-size="18" font-weight="900" fill="#fff" letter-spacing="1">SOFÍA</text>
+      <text x="85" y="168" font-size="11" font-weight="800" fill="#9B9298" letter-spacing="3">EMPLEADA</text>
+    </g>
+    <g transform="translate(810 262)">
+      <rect width="170" height="190" rx="22" fill="url(#tile)" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/>
+      <circle cx="85" cy="74" r="38" fill="#4FAE7F"/><text x="85" y="88" font-size="36" font-weight="900" fill="#fff">M</text>
+      <text x="85" y="144" font-size="18" font-weight="900" fill="#fff" letter-spacing="1">MATEO</text>
+      <text x="85" y="168" font-size="11" font-weight="800" fill="#9B9298" letter-spacing="3">EMPLEADO</text>
+    </g>
+  </g>
+  <!-- Stock -->
+  <g transform="translate(240 488)" font-family="Helvetica, Arial, sans-serif" filter="url(#sh)">
+    <rect width="740" height="350" rx="24" fill="#171314" stroke="#332A2C" stroke-width="1.5"/>
+    <text x="30" y="48" font-size="14" font-weight="800" fill="#9B9298" letter-spacing="4">STOCK · GIN</text>
+    <g font-size="17" font-weight="900" fill="#fff" letter-spacing=".5">
+      <g transform="translate(30 76)"><rect width="680" height="62" rx="14" fill="#211B1C" stroke="#332A2C"/><text x="20" y="38">BOMBAY SAPPHIRE 700ML</text><text x="560" y="40" font-family="'Courier New', monospace" fill="#fff">4</text><rect x="592" y="17" width="72" height="28" rx="14" fill="#4FAE7F" fill-opacity=".18"/><text x="628" y="36" text-anchor="middle" font-size="11" fill="#7fd6a9" letter-spacing="1">OK</text></g>
+      <g transform="translate(30 150)"><rect width="680" height="62" rx="14" fill="#211B1C" stroke="#332A2C"/><text x="20" y="38">TANQUERAY 700ML</text><text x="560" y="40" font-family="'Courier New', monospace">3</text><rect x="592" y="17" width="72" height="28" rx="14" fill="#4FAE7F" fill-opacity=".18"/><text x="628" y="36" text-anchor="middle" font-size="11" fill="#7fd6a9" letter-spacing="1">OK</text></g>
+      <g transform="translate(30 224)"><rect width="680" height="62" rx="14" fill="#211B1C" stroke="#E5392B" stroke-opacity=".6"/><text x="20" y="38">HENDRICK'S 700ML</text><text x="560" y="40" font-family="'Courier New', monospace" fill="#E5392B">1</text><rect x="592" y="17" width="72" height="28" rx="14" fill="#E5392B" fill-opacity=".18"/><text x="628" y="36" text-anchor="middle" font-size="11" fill="#ff8a80" letter-spacing="1">COMPRAR</text></g>
+    </g>
+    <g transform="translate(30 304)" font-size="12" font-weight="800" letter-spacing="2" fill="#E8A33D"><text>▸ ESCANEAR CÓDIGO</text><text x="210">▸ RECETARIO</text><text x="370">▸ PDF DE INVENTARIO</text></g>
+  </g>
+</svg>

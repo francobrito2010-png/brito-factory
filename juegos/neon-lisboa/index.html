@@ -167,6 +167,7 @@ const cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage");
 let dpr = 1, cw = 0, ch = 0, sc = 1, ox = 0, oy = 0;
 function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2); cw = innerWidth; ch = innerHeight;
+  if (!cw || !ch) return; // marco todavía sin tamaño: se reintenta en el siguiente fotograma
   cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
   sc = Math.min(cw / W, ch / H); ox = (cw - W * sc) / 2; oy = (ch - H * sc) / 2;
   stage.style.transform = "translate(" + ox + "px," + oy + "px) scale(" + sc + ")";
@@ -512,7 +513,7 @@ function render() {
   ctx.fillStyle = mg; ctx.fillRect(250, -10, 160, 160);
   ctx.fillStyle = "#fff5e8"; ctx.beginPath(); ctx.arc(330, 70, 13, 0, TAU); ctx.fill(); ctx.fillStyle = "rgba(26,11,58,.9)"; ctx.beginPath(); ctx.arc(336, 66, 12, 0, TAU); ctx.fill();
   // Ciudad
-  if (city) ctx.drawImage(city, city.L, 560, city.wpx, 170);
+  if (city && city.width > 0 && city.height > 0) ctx.drawImage(city, city.L, 560, city.wpx, 170);
   for (const w of windows) { if (!w.on) continue; ctx.fillStyle = "rgba(" + w.hue + "," + (.55 + .25 * Math.sin(time * 1.3 + w.ph) + (w.pop || 0) * .4) + ")"; ctx.fillRect(w.x, w.y, 3, 4); if (w.pop) { ctx.fillStyle = "rgba(" + w.hue + "," + w.pop * .35 + ")"; ctx.fillRect(w.x - 2, w.y - 2, 7, 8); } }
   // Tranvía 28
   if (tram.t < 0) { const tx = tram.x, ty = 652; ctx.fillStyle = "#f6c21c"; rr(ctx, tx, ty, 34, 12, 3); ctx.fill(); ctx.fillStyle = "#fff4c2"; for (let i = 0; i < 5; i++) ctx.fillRect(tx + 3 + i * 6, ty + 2.5, 4, 4); ctx.fillStyle = "#c2142e"; ctx.fillRect(tx, ty + 9, 34, 2); ctx.strokeStyle = "rgba(246,194,28,.7)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx + 17, ty); ctx.lineTo(tx + 24, ty - 9); ctx.stroke(); ctx.fillStyle = "rgba(255,230,120,.25)"; ctx.beginPath(); ctx.ellipse(tx + 40, ty + 7, 14, 4, 0, 0, TAU); ctx.fill(); }
@@ -674,7 +675,11 @@ function loop(now) {
   const dt = Math.min(.033, (now - (lastT || now)) / 1000); lastT = now;
   if (keys.ArrowLeft) paddle.tx = clamp(paddle.tx - 520 * dt, 0, W);
   if (keys.ArrowRight) paddle.tx = clamp(paddle.tx + 520 * dt, 0, W);
-  const t0 = performance.now(); update(dt); render(); frameMs = frameMs * .9 + (performance.now() - t0) * .1; requestAnimationFrame(loop);
+  requestAnimationFrame(loop); // primero: así un fallo puntual nunca congela el juego
+  if (!cw || !ch) { resize(); return; }
+  const t0 = performance.now();
+  try { update(dt); render(); } catch (e) { console.warn(e); }
+  frameMs = frameMs * .9 + (performance.now() - t0) * .1;
 }
 (document.fonts && document.fonts.load ? Promise.all([document.fonts.load("30px Monoton"), document.fonts.load("800 20px Outfit")]).catch(() => {}) : Promise.resolve()).then(() => requestAnimationFrame(loop));
 // Para pruebas y capturas
