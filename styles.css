@@ -350,11 +350,11 @@ input, textarea { font: inherit; color: inherit; }
   view-transition-class: card;
 }
 .card-cover {
-  position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden;
+  position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius); overflow: hidden;
   background: color-mix(in srgb, var(--fg) 5%, transparent);
   isolation: isolate;
 }
-.card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+.card-cover img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 1.2s var(--ease-out); }
 .card-art { position: absolute; inset: 0; transition: transform 1.2s var(--ease-out), filter .8s; }
 .card-glyph {
   position: absolute; right: 1rem; bottom: .6rem; font-size: clamp(3rem, 7vw, 5.5rem);
@@ -375,7 +375,7 @@ input, textarea { font: inherit; color: inherit; }
 }
 .card-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .card-title { font-size: 1.35rem; font-weight: 400; letter-spacing: -0.02em; }
-.card-line { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.card-line { flex-shrink: 0; white-space: nowrap; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .card.is-slot .card-title { color: var(--muted); }
 .card.is-slot .card-art { filter: grayscale(.85) brightness(.75); }
 @media (hover: hover) {
@@ -1183,11 +1183,9 @@ html[data-cur="flecha"], html[data-cur="flecha"] * {
   .hero-hint { display: block; }
   .sec-head-row { grid-template-columns: 1fr auto; }
   .hero-foot { grid-template-columns: 1fr auto; align-items: end; }
-  .work-grid { grid-template-columns: repeat(12, 1fr); gap: 2.2rem 1.6rem; }
-  .card { grid-column: span 4; }
-  .card:nth-child(6n+1) { grid-column: span 7; }
-  .card:nth-child(6n+2) { grid-column: span 5; margin-top: 5rem; }
-  .card:nth-child(6n+1) .card-cover { aspect-ratio: 16 / 11; }
+  .work-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.2rem 1.6rem; }
+  .card { grid-template-rows: auto 1fr auto; }
+  .card-meta { align-items: start; }
   .store-grid.icons { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .about-grid { grid-template-columns: 5fr 7fr; gap: 5rem; }
   .sheet-inner { padding-top: 1.6rem; }
