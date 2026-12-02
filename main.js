@@ -818,23 +818,26 @@ void main(){
   const PLAY_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
 
   const storeRender = {
-    iconos() {
+    iconos(inHub) {
       return '<div class="store-grid icons">' + ICONS.map(([id, name, body]) =>
-        '<div class="item icon-tile"><div class="glyph">' + ICON_WRAP(body) + "</div>" +
+        '<div class="item icon-tile' + (inHub && hub.icon === id ? " is-on" : "") + '"><div class="glyph">' + ICON_WRAP(body) + "</div>" +
         '<div><p class="item-name">' + esc(name) + '</p><div class="item-actions">' +
+        (inHub ? '<button type="button" class="mini mini-solid" data-hub-ico="' + id + '">' + tr(hub.icon === id ? "inUse" : "useIt") + "</button>" : "") +
         '<button type="button" class="mini" data-copy-icon="' + id + '">' + tr("copy") + '</button>' +
         '<button type="button" class="mini" data-dl-icon="' + id + '">.svg</button></div></div></div>').join("") + "</div>";
     },
-    sonidos() {
+    sonidos(inHub) {
       return '<div class="store-grid sounds">' + SOUNDS.map(s =>
-        '<div class="item sound-row"><button type="button" class="play" data-play="' + s.id + '" aria-label="Escuchar ' + esc(s.name) + '">' + PLAY_SVG + "</button>" +
+        '<div class="item sound-row' + (inHub && hub.snd === s.id ? " is-on" : "") + '"><button type="button" class="play" data-play="' + s.id + '" aria-label="Escuchar ' + esc(s.name) + '">' + PLAY_SVG + "</button>" +
         '<div class="sound-info"><p class="sound-title">' + esc(s.name) + '</p><canvas class="wave" data-wave="' + s.id + '" aria-hidden="true"></canvas><p class="item-name">' + esc(s.use) + "</p></div>" +
+        (inHub ? '<button type="button" class="mini mini-solid" data-hub-snd="' + s.id + '">' + tr(hub.snd === s.id ? "inUse" : "useIt") + "</button>" : "") +
         '<button type="button" class="mini" data-dl-sound="' + s.id + '">.wav</button></div>').join("") + "</div>";
     },
-    efectos() {
+    efectos(inHub) {
       return '<div class="store-grid effects">' + FX.map(f =>
-        '<div class="item effect-row"><div class="effect-stage" data-stage="' + f.id + '">' + f.stage + "</div>" +
+        '<div class="item effect-row' + (inHub && hub.fx === f.id ? " is-on" : "") + '"><div class="effect-stage" data-stage="' + f.id + '">' + f.stage + "</div>" +
         '<div class="effect-copy"><h3>' + esc(f.name) + "</h3><p>" + esc(f.desc) + '</p><div class="item-actions" style="margin-top:1rem">' +
+        (inHub ? '<button type="button" class="mini mini-solid" data-hub-fx="' + f.id + '">' + tr(hub.fx === f.id ? "inUse" : "useSite") + "</button>" : "") +
         '<button type="button" class="mini" data-copy-fx="' + f.id + '">' + tr("copyCode") + '</button>' +
         '<button type="button" class="mini" data-dl-fx="' + f.id + '">.html</button></div></div></div>').join("") + "</div>";
     },
@@ -1305,7 +1308,7 @@ void main(){
   }
 
   // --- Estado del panel (se recuerda) ---
-  const hub = { font: null, scale: null, btn: null, bgs: null, cur: "original", mode: "dark", tab: "colores" };
+  const hub = { font: null, scale: null, btn: null, bgs: null, cur: "original", mode: "dark", tab: "colores", icon: null, fx: null, snd: null, mus: null };
   try { Object.assign(hub, JSON.parse(localStorage.getItem("bf-hub") || "{}")); } catch (_) {}
   const saveHub = () => { try { localStorage.setItem("bf-hub", JSON.stringify(hub)); } catch (_) {} };
   const byId = (list, id) => list.find(x => x.id === id);
@@ -1323,14 +1326,84 @@ void main(){
     const hm = $(".hub-mock"); if (hm) hm.dataset.mode = hub.mode;
     const mb = $("[data-hub-mode]"); if (mb) mb.textContent = tr(hub.mode === "dark" ? "lightV" : "darkV");
     if (fineHover) root.dataset.cur = hub.cur || "original";
+    mkApply();
     comboText();
   }
+
+  /* --- La web de ejemplo del panel también usa iconos, efectos, sonidos y música --- */
+  const mk = { flex: [], cols: null, n: 0, mx: 0.5, my: 0.5 };
+  const mkIcon = (id) => { const ic = ICONS.find(i => i[0] === id); return ic ? ICON_WRAP(ic[2]) : ""; };
+  function mkApply() {
+    const m = $(".hub-mock"); if (!m) return;
+    const ico = hub.icon && ICONS.find(i => i[0] === hub.icon) ? hub.icon : null;
+    const logo = $(".mock-nav b i", m);
+    if (logo) { logo.innerHTML = ico ? mkIcon(ico) : ""; logo.classList.toggle("has-ico", !!ico); }
+    const defs = [ico || "mensaje", "imagen", "rayo"];
+    $$("[data-mk-ico]", m).forEach((el, k) => {
+      const want = defs[k];
+      if (el.dataset.ico !== want) { el.innerHTML = mkIcon(want); el.dataset.ico = want; if (k === 0) { el.classList.remove("is-pick"); void el.offsetWidth; } }
+      if (k === 0) el.classList.toggle("is-pick", !!ico);
+    });
+    m.dataset.fx = hub.fx || "";
+    if (hub.snd) m.dataset.snd = hub.snd; else delete m.dataset.snd;
+    const h = $(".mock-hero h4", m);
+    if (h) {
+      const split = !!h.querySelector(".mk-line");
+      if (hub.fx === "flex" && (!split || !mk.flex.length)) {
+        h.innerHTML = (split ? $$(".mk-line", h).map(l => esc(l.textContent)) : h.innerHTML.split(/<br\s*\/?>/i)).map(l => '<span class="mk-line">' + l + "</span>").join("<br>");
+        mk.flex = $$(".mk-line", h).map((el, i) => flexEngine(el, { base: 300, max: 900, radius: 1.5, ease: 0.12, phase: i * 1.7 }));
+      } else if (hub.fx !== "flex" && split) { h.innerHTML = $$(".mk-line", h).map(l => esc(l.textContent)).join("<br>"); mk.flex = []; }
+    }
+    const site = $(".mock-site", m); if (site && hub.fx !== "scrolltone") site.style.backgroundColor = "";
+    const em = $(".mock-btns em", m); if (em && hub.fx !== "magnet") { em.style.transform = ""; em.style.animation = ""; }
+    const L = byId(LOOPS, hub.mus), S = SOUNDS.find(x => x.id === hub.snd);
+    const tag = $("[data-mk-tag]", m);
+    if (tag) { tag.hidden = !L && !S; tag.textContent = [L ? "♪ " + L.name : "", S ? "🔊 " + S.name : ""].filter(Boolean).join(" · "); }
+    const mb = $("[data-mk-music]");
+    if (mb) { mb.hidden = !L; if (L) mb.textContent = (music.id === L.id ? "■ " : "▶ ") + L.name; }
+    mk.cols = null;
+  }
+  function mkColors(m) {
+    if (mk.cols && mk.n++ % 40) return mk.cols;
+    const cs = getComputedStyle(m), dark = (m.dataset.mode || "dark") === "dark", base = dark ? [12, 12, 13] : [255, 255, 255];
+    const P = [1, 2, 3, 4].map(k => hex((cs.getPropertyValue("--p" + k) || "#888888").trim()));
+    mk.cols = { P, tone: [P[0], P[1], P[2], P[1]].map((c, i) => mix(base, c, dark ? (i === 2 ? 0.22 : 0.34) : 0.22)), bg: dark ? "#0C0C0D" : "#FFFFFF" };
+    return mk.cols;
+  }
+  tasks.push((t) => {
+    if (!hub.fx || hub.fx === "magnet") return;
+    const m = $(".hub-mock"); if (!m || !m.closest("dialog[open]")) return;
+    if (hub.fx === "flex") { for (let i = 0; i < mk.flex.length; i++) mk.flex[i](t); return; }
+    const C = mkColors(m);
+    if (hub.fx === "scrolltone") {
+      const site = $(".mock-site", m), f = ((t * 0.18) % 1) * C.tone.length, i = Math.floor(f);
+      if (site) site.style.backgroundColor = rgbStr(mix(C.tone[i], C.tone[(i + 1) % C.tone.length], smooth(f - i)));
+    } else if (hub.fx === "mesh") {
+      const cv = $("[data-mk-live]", m); if (!cv || !cv.clientWidth) return;
+      const W = cv.width = Math.max(1, Math.round(cv.clientWidth / 2)), H = cv.height = Math.max(1, Math.round(cv.clientHeight / 2)), x = cv.getContext("2d");
+      const r = cv.getBoundingClientRect(), px0 = (pointer.x - r.left) / r.width, py0 = (pointer.y - r.top) / r.height;
+      const live = fineHover && pointer.moved && t - pointer.last < 2 && px0 > 0 && px0 < 1 && py0 > 0 && py0 < 1;
+      mk.mx += ((live ? px0 : 0.5 + Math.sin(t * 0.6) * 0.4) - mk.mx) * 0.05;
+      mk.my += ((live ? py0 : 0.5 + Math.cos(t * 0.8) * 0.35) - mk.my) * 0.05;
+      x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+      [C.P[2], C.P[1], C.P[0]].forEach((c, i) => {
+        const a = t * 0.3 * (1 + i * 0.3) + i * 2.1;
+        const px = (0.5 + Math.cos(a) * 0.3) * W * 0.6 + mk.mx * W * 0.4, py = (0.5 + Math.sin(a * 1.3) * 0.3) * H * 0.6 + mk.my * H * 0.4;
+        const g = x.createRadialGradient(px, py, 0, px, py, Math.max(W, H) * (0.45 + i * 0.08));
+        g.addColorStop(0, rgbStr(c)); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      });
+    }
+  });
   function comboText() {
     const el = $("[data-hub-combo]"); if (!el) return;
     const T = THEMES[hubThemeIdx()] || { name: "Taller" };
     const nm = (list, id, def) => (byId(list, id) || { name: def }).name;
     el.innerHTML = "Paleta <b>" + esc(T.name) + "</b> · Letra <b>" + esc(nm(FONTS, hub.font, "de la casa")) + "</b> · Tamaño <b>" + esc(nm(SCALES, hub.scale, "de la casa")) +
-      "</b> · Botón <b>" + esc(nm(BTNS, hub.btn, "de la casa")) + "</b> · Fondo <b>" + esc(nm(BGS, hub.bgs, "de la casa")) + "</b>";
+      "</b> · Botón <b>" + esc(nm(BTNS, hub.btn, "de la casa")) + "</b> · Fondo <b>" + esc(nm(BGS, hub.bgs, "de la casa")) + "</b>" +
+      (hub.icon && ICONS.find(i => i[0] === hub.icon) ? " · Icono <b>" + esc(ICONS.find(i => i[0] === hub.icon)[1]) + "</b>" : "") +
+      (hub.fx && byId(FX, hub.fx) ? " · Efecto <b>" + esc(byId(FX, hub.fx).name) + "</b>" : "") +
+      (hub.snd && byId(SOUNDS, hub.snd) ? " · Sonido <b>" + esc(byId(SOUNDS, hub.snd).name) + "</b>" : "") +
+      (hub.mus && byId(LOOPS, hub.mus) ? " · Música <b>" + esc(byId(LOOPS, hub.mus).name) + "</b>" : "");
   }
   window.__bfHubCombo = comboText;
 
@@ -1393,11 +1466,11 @@ void main(){
         '<button type="button" class="loop-play' + (music.id === L.id ? " is-playing" : "") + '" data-loop="' + L.id + '" aria-label="Escuchar ' + esc(L.name) + '">' + (music.id === L.id ? STOP_ICO : PLAY_ICO) + "</button>" +
         '<div class="loop-meta"><p class="hcard-name">' + esc(L.name) + '</p><p class="hcard-tag">' + esc(L.tag) + " · " + L.bpm + ' bpm</p></div></div>' +
         '<div class="loop-eq" aria-hidden="true">' + "<i></i>".repeat(18) + "</div>" +
-        '<div class="hcard-actions">' + act("data-dl-loop", L.id, tr("dlWav")) + "</div></div>").join("") + "</div>";
+        '<div class="hcard-actions">' + act("data-hub-mus", L.id, tr(hub.mus === L.id ? "inUse" : "useSite"), true) + act("data-dl-loop", L.id, tr("dlWav")) + "</div></div>").join("") + "</div>";
     } },
-    { id: "sonidos", name: "Sonidos", n: () => SOUNDS.length, render: () => storeRender.sonidos() },
-    { id: "iconos", name: "Iconos", n: () => ICONS.length, render: () => storeRender.iconos() },
-    { id: "efectos", name: "Efectos", n: () => FX.length, render: () => storeRender.efectos() }
+    { id: "sonidos", name: "Sonidos", n: () => SOUNDS.length, render: () => '<p class="hub-note">' + esc(tr("noteSnd")) + "</p>" + storeRender.sonidos(true) },
+    { id: "iconos", name: "Iconos", n: () => ICONS.length, render: () => '<p class="hub-note">' + esc(tr("noteIco")) + "</p>" + storeRender.iconos(true) },
+    { id: "efectos", name: "Efectos", n: () => FX.length, render: () => '<p class="hub-note">' + esc(tr("noteFx")) + "</p>" + storeRender.efectos(true) }
   ];
 
   function snippetCur(c) {
@@ -1420,7 +1493,7 @@ void main(){
       if (T.id === "sonidos") requestAnimationFrame(() => drawWaves(pane));
       if (T.id === "punteros") mountFakeCursors(pane);
       dlg.dataset.tab = T.id;
-      dlg.dataset.preview = ["colores", "tipografias", "tamanos", "botones", "fondos"].includes(T.id) ? "on" : "off";
+      dlg.dataset.preview = "on";
     }
 
     // Cada recuadro de puntero lleva un cursor falso que se mueve solo y "pasa" por un botón
@@ -1500,7 +1573,11 @@ void main(){
       else if (d.hubCopybgs) { const g = byId(BGS, d.hubCopybgs), T = THEMES[hubThemeIdx()]; copy(":root { " + T.colors.map((c, i) => "--c" + (i + 1) + ": " + c + ";").join(" ") + " }\n.hero { " + g.css + " }", "Fondo copiado ✓"); }
       else if (d.hubCur) set("cur", d.hubCur, "Puntero: " + byId(CURS, d.hubCur).name);
       else if (d.hubCopycur) copy(snippetCur(byId(CURS, d.hubCopycur)), "Puntero copiado ✓");
-      else if (d.loop) { if (music.id === d.loop) musicStop(); else musicPlay(d.loop); rerenderLoops(); }
+      else if (d.hubIco) set("icon", hub.icon === d.hubIco ? null : d.hubIco, "Icono: " + ICONS.find(i => i[0] === d.hubIco)[1]);
+      else if (d.hubFx) set("fx", hub.fx === d.hubFx ? null : d.hubFx, "Efecto: " + byId(FX, d.hubFx).name);
+      else if (d.hubSnd) { set("snd", hub.snd === d.hubSnd ? null : d.hubSnd, "Sonido: " + byId(SOUNDS, d.hubSnd).name); if (hub.snd) playSound(hub.snd, 0.6); }
+      else if (d.hubMus) { const on = hub.mus !== d.hubMus; set("mus", on ? d.hubMus : null, "Música: " + byId(LOOPS, d.hubMus).name); if (!on && music.id === d.hubMus) musicStop(); mkApply(); }
+      else if (d.loop) { if (music.id === d.loop) musicStop(); else musicPlay(d.loop); rerenderLoops(); mkApply(); }
       else if (d.dlLoop) { const L = byId(LOOPS, d.dlLoop); toast("Preparando .wav…"); renderLoop(L).then(buf => download(toWav(buf), "bf-musica-" + L.id + ".wav")); }
       else storeClick(e);
     });
@@ -1511,6 +1588,37 @@ void main(){
     // Probar puntero al pasar por su recuadro
     pane.addEventListener("pointerover", (e) => { const p = e.target.closest("[data-cur-try]"); if (p && fineHover) root.dataset.cur = p.dataset.curTry; });
     pane.addEventListener("pointerout", (e) => { const p = e.target.closest("[data-cur-try]"); if (p && fineHover && !p.contains(e.relatedTarget)) root.dataset.cur = hub.cur || "original"; });
+
+    // La web de ejemplo responde: sonido al tocar, botón magnético y música
+    const hm = $(".hub-mock");
+    const MK_HIT = ".mock-site em, .mock-site u, .mock-cards div, .mock-feats span";
+    if (hm) {
+      let lastEl = null;
+      hm.addEventListener("pointerover", (e) => {
+        const el = e.target.closest(MK_HIT);
+        if (el === lastEl) return; lastEl = el;
+        if (el && hub.snd && e.pointerType === "mouse") playSound(hub.snd, 0.45);
+      });
+      hm.addEventListener("pointerdown", (e) => { const el = e.target.closest(MK_HIT); if (el && hub.snd && e.pointerType !== "mouse") playSound(hub.snd, 0.6); });
+      const hero = $(".mock-hero", hm);
+      if (hero) {
+        hero.addEventListener("pointermove", (e) => {
+          if (hub.fx !== "magnet" || e.pointerType === "touch") return;
+          const em = $(".mock-btns em", hm); if (!em) return;
+          const r = em.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+          const near = Math.hypot(dx, dy) < 140;
+          em.style.animation = "none"; em.style.transition = near ? "transform .18s" : "transform .7s cubic-bezier(.16,1,.3,1)";
+          em.style.transform = near ? "translate(" + dx * 0.3 + "px," + dy * 0.42 + "px)" : "";
+        });
+        hero.addEventListener("pointerleave", () => { const em = $(".mock-btns em", hm); if (em) { em.style.transition = "transform .7s cubic-bezier(.16,1,.3,1)"; em.style.transform = ""; setTimeout(() => { em.style.animation = ""; }, 700); } });
+      }
+    }
+    const mkMus = $("[data-mk-music]");
+    if (mkMus) mkMus.addEventListener("click", () => {
+      if (!hub.mus) return;
+      if (music.id === hub.mus) musicStop(); else musicPlay(hub.mus);
+      mkApply(); if (hub.tab === "musica") rerenderLoops();
+    });
 
     // Barra de la vista previa
     $("[data-hub-mode]") && $("[data-hub-mode]").addEventListener("click", () => { hub.mode = hub.mode === "dark" ? "light" : "dark"; saveHub(); applyHubToMocks(); });

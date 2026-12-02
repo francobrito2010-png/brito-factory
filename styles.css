@@ -684,6 +684,37 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   padding-top: .6rem; border-top: 1px solid color-mix(in srgb, var(--m-fg) 15%, transparent);
 }
 
+/* Ventajas con iconos, fondo vivo y etiqueta de sonido (web de ejemplo del panel) */
+.mock-feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.mock-feats span {
+  display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .5rem .6rem; border-radius: 10px;
+  background: color-mix(in srgb, var(--m-fg) 6%, transparent); font-size: .68rem;
+}
+.mock-feats b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mock-feats i {
+  flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  background: color-mix(in srgb, var(--m-acc) 16%, transparent); color: var(--m-acc); transition: background-color .4s, color .4s;
+}
+.mock-feats i svg { width: 17px; height: 17px; }
+.mock-feats i.is-pick { background: var(--m-acc); color: var(--m-ink); animation: mkPop .55s var(--ease-out); }
+.mock-nav b i.has-ico { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--m-acc); color: var(--m-ink); }
+.mock-nav b i.has-ico svg { width: 14px; height: 14px; }
+@keyframes mkPop { 0% { transform: scale(.5) rotate(-12deg); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+.mk-live { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; transition: opacity .6s; pointer-events: none; }
+.hub-mock[data-fx="mesh"] .mk-live { opacity: 1; }
+.mock-hero > :not(.mk-live) { position: relative; z-index: 1; }
+.hub-mock[data-fx="magnet"] .mock-btns em { animation: mkWobble 2.6s var(--ease-soft) infinite; }
+@keyframes mkWobble { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(5px, -3px); } 65% { transform: translate(-4px, 2px); } }
+.hub-mock[data-snd] .mock-site :is(em, u) { cursor: pointer; }
+.mk-line { display: inline-block; }
+.mk-tag { color: var(--m-acc); opacity: 1; font-weight: 600; }
+.mock-foot { align-items: center; }
+.hub .icon-tile { aspect-ratio: auto; }
+.hub .icon-tile .glyph { padding: .8rem 0; }
+.hub .icon-tile .item-actions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.hub .icon-tile .item-actions .mini-solid { flex-basis: 100%; justify-content: center; }
+.icon-tile.is-on, .sound-row.is-on, .effect-row.is-on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+
 /* =============================================================
    RECURSOS VISUALES — panel completo
    ============================================================= */
@@ -717,7 +748,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 .hub-eye[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
 
 .hub-layout {
-  display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1400px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1880px; margin: 0 auto;
   grid-template-areas: "intro" "preview" "pane";
 }
 .hub-intro { grid-area: intro; padding: 1rem var(--gutter) .4rem; display: grid; gap: 1.1rem; align-content: start; }
@@ -769,7 +800,8 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 .hub-combo-text b { color: var(--fg); font-weight: 600; }
 .hub-combo-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .mini-solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.hub-combo-actions .mini:not([data-hub-want]) { display: none; }
+.hub-combo-actions .mini:not([data-hub-want]):not([data-mk-music]) { display: none; }
+.hub-combo-actions .mk-music[hidden] { display: none !important; }
 
 .hub-head { display: grid; gap: .8rem; }
 .hub-h { font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 300; letter-spacing: -0.035em; line-height: 1.02; }
@@ -931,6 +963,31 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   .hub-mock .mock-hero { padding: 2.2rem 1.6rem; }
   .hub-combo-actions .mini:not([data-hub-want]) { display: inline-flex; align-items: center; }
   .hub-eye { display: none; }
+  .hub .store-grid.icons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Pantallas anchas: vista previa grande y más columnas */
+@media (min-width: 1200px) {
+  .hub-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .hub-preview { padding: 1.3rem; gap: .9rem; }
+  .hub-mock .mock-site { font-size: .92rem; gap: 1.2rem; padding: 1.3rem 1.6rem 1.5rem; }
+  .hub-mock .mock-nav { font-size: .82rem; }
+  .hub-mock .mock-nav b { font-size: .95rem; }
+  .hub-mock .mock-hero { padding: 3rem 2.2rem; min-height: 300px; align-content: center; }
+  .hub-mock .mock-kicker { font-size: .7rem; }
+  .hub-mock .mock-cards i { height: 96px; }
+  .hub-mock .mock-cards b { font-size: .85rem; }
+  .hub-mock .mock-cards small { font-size: .72rem; }
+  .hub-mock .mock-feats span { font-size: .78rem; padding: .7rem .8rem; }
+  .hub-mock .mock-foot { font-size: .74rem; }
+  .hub-combo-text { font-size: .8rem; }
+  .hub-pane { padding-right: calc(var(--gutter) + .5rem); }
+  .hub .hgrid.three { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1500px) {
+  .hub .hgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hub .hgrid.three { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hub .store-grid.icons { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hub-mock .mock-hero { min-height: 360px; }
 }
 
 /* =============================================================
@@ -969,6 +1026,10 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   .hub-mock .mock-hero { padding: .8rem .8rem; gap: .4rem; }
   .hub-mock .mock-hero h4 { font-size: min(var(--m-h, 1.5rem), 8.5vw); }
   .hub-combo-text { font-size: .66rem; }
+  .hub-mock .mock-feats { gap: .3rem; }
+  .hub-mock .mock-feats span { padding: .3rem .35rem; gap: .3rem; font-size: .58rem; }
+  .hub-mock .mock-feats i { width: 22px; height: 22px; border-radius: 6px; }
+  .hub-mock .mock-feats i svg { width: 14px; height: 14px; }
   .hcard { padding: .7rem; gap: .5rem; border-radius: 12px; }
   .hcard.is-on::after { top: .45rem; right: .45rem; font-size: .5rem; padding: .2rem .4rem; }
   .hcard-name { font-size: .82rem; }
