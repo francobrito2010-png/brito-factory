@@ -812,10 +812,77 @@ void main(){
         "  addEventListener('scroll',upd,{passive:true});upd();",
         "})();",
         "<\/script>"
-      ].join("\n") }
+      ].join("\n") },
+    { id: "book", name: "Revista que pasa página", noUse: true, tall: true,
+      desc: "Tu catálogo, carta o portafolio como una revista de verdad: las páginas giran en 3D al tocar, deslizar o usar las flechas. Aquí dentro va mi propio portafolio.",
+      stage: '<div class="demo-book" data-demo-book></div><button type="button" class="demo-book-open" data-book-open>Ver en grande ⤢</button>',
+      code: "" }
   ];
 
   const PLAY_SVG = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+
+  /* Mi portafolio como revista (efecto "Revista que pasa página") */
+  const BOOK_T = {
+    es: { kicker: "Portafolio", sub: "Webs · Apps · Juegos · Imagen con IA", ed: "Editorial", edH: "Webs que se ven, se tocan y venden.", edP: "Soy Franco. Hago webs y herramientas para bares, restaurantes y tiendas de Lisboa: rápidas, bonitas y fáciles de cambiar.", idx: "En este número", end: "¿Hablamos?", endH: "Tu negocio puede ser la próxima página.", endP: "Cuéntame qué necesitas y te enseño una muestra con tu marca, sin compromiso.", cta: "Contrátame →", quote: "Cada web empieza con una visita al local.", hint: "Toca o desliza para pasar página" },
+    pt: { kicker: "Portefólio", sub: "Sites · Apps · Jogos · Imagem com IA", ed: "Editorial", edH: "Sites que se veem, se tocam e vendem.", edP: "Sou o Franco. Faço sites e ferramentas para bares, restaurantes e lojas de Lisboa: rápidos, bonitos e fáceis de mudar.", idx: "Nesta edição", end: "Falamos?", endH: "O teu negócio pode ser a próxima página.", endP: "Diz-me o que precisas e mostro-te uma amostra com a tua marca, sem compromisso.", cta: "Contrata-me →", quote: "Cada site começa com uma visita ao espaço.", hint: "Toca ou desliza para virar a página" },
+    en: { kicker: "Portfolio", sub: "Websites · Apps · Games · AI imagery", ed: "Editorial", edH: "Websites people see, touch and buy from.", edP: "I'm Franco. I build websites and tools for bars, restaurants and shops in Lisbon: fast, beautiful and easy to change.", idx: "In this issue", end: "Shall we talk?", endH: "Your business could be the next page.", endP: "Tell me what you need and I'll show you a sample with your brand, no strings attached.", cta: "Hire me →", quote: "Every website starts with a visit to the venue.", hint: "Tap or swipe to turn the page" }
+  };
+  function portfolioPages() {
+    const T = BOOK_T[LANG] || BOOK_T.es;
+    const works = (data.works || []).filter(w => w.image && w.status !== "fabricando").map(wl);
+    const num = (n) => '<span class="bfp-num">' + n + "</span>";
+    const pages = [];
+    pages.push('<div class="bfp bfp-cover"><p class="bfp-k">' + esc(T.kicker) + " · " + new Date().getFullYear() + '</p><h2 class="bfp-logo">Brito<br>Factory</h2><p class="bfp-sub">' + esc(T.sub) + '</p><p class="bfp-by">Franco Brito · Lisboa</p></div>');
+    pages.push('<div class="bfp bfp-text"><p class="bfp-k">' + esc(T.ed) + '</p><h3 class="bfp-h">' + esc(T.edH) + '</h3><p class="bfp-p">' + esc(T.edP) + '</p><p class="bfp-k bfp-k2">' + esc(T.idx) + '</p><ol class="bfp-idx">' +
+      works.map((w, i) => "<li><span>" + esc(w.title) + "</span><i></i><b>" + (i + 3) + "</b></li>").join("") + "</ol>" + num(2) + "</div>");
+    works.forEach((w, i) => {
+      pages.push('<div class="bfp bfp-work"><div class="bfp-img"><img src="' + esc(w.image) + '" alt="" loading="lazy" draggable="false"></div><div class="bfp-body"><p class="bfp-k">' +
+        esc(tr("status_" + w.status)) + " · " + esc(w.year) + '</p><h3 class="bfp-t">' + esc(w.title) + "</h3>" + (w.client ? '<p class="bfp-c">' + esc(w.client) + "</p>" : "") +
+        '<p class="bfp-p">' + esc(w.summary || "") + "</p></div>" + num(i + 3) + "</div>");
+    });
+    if (pages.length % 2 === 1) pages.push('<div class="bfp bfp-quote"><p>“' + esc(T.quote) + '”</p><span>— Franco</span>' + num(pages.length + 1) + "</div>");
+    pages.push('<div class="bfp bfp-text bfp-end"><p class="bfp-k">' + esc(T.end) + '</p><h3 class="bfp-h">' + esc(T.endH) + '</h3><p class="bfp-p">' + esc(T.endP) + '</p><span class="bfp-cta">' + esc(T.cta) + "</span>" + num(pages.length + 1) + "</div>");
+    pages.push('<div class="bfp bfp-cover bfp-backcover"><span class="bfp-mark">BF</span><p class="bfp-by">brito factory</p></div>');
+    return pages;
+  }
+  function openBookModal() {
+    if (!window.BFBook || document.querySelector(".book-modal")) return;
+    const T = BOOK_T[LANG] || BOOK_T.es;
+    const m = document.createElement("div"); m.className = "book-modal";
+    m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-label", "Portafolio en forma de revista");
+    m.innerHTML = '<button type="button" class="book-close" aria-label="Cerrar">✕</button><div class="book-stage"></div>' +
+      '<div class="book-bar"><button type="button" class="book-nav" data-bk="-1" aria-label="Anterior">←</button><span class="book-count"></span><button type="button" class="book-nav" data-bk="1" aria-label="Siguiente">→</button></div><p class="book-hint">' + esc(T.hint) + "</p>";
+    document.body.appendChild(m); document.documentElement.classList.add("book-open");
+    const cnt = $(".book-count", m);
+    const bk = window.BFBook($(".book-stage", m), portfolioPages(), { fill: 0.94, label: "Portafolio de Franco Brito", onchange: (c, n, lab) => { cnt.textContent = lab; } });
+    const onEsc = (e) => { if (e.key === "Escape") close(); };
+    const close = () => { bk.destroy(); m.remove(); document.documentElement.classList.remove("book-open"); removeEventListener("keydown", onEsc); };
+    addEventListener("keydown", onEsc);
+    m.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) { if (e.target === m) close(); return; } if (b.classList.contains("book-close")) close(); else if (b.dataset.bk) (b.dataset.bk === "1" ? bk.next : bk.prev)(); });
+    requestAnimationFrame(() => m.classList.add("is-on")); $(".book-stage", m).focus();
+  }
+  // Código copiable del efecto: el motor real + una revista de ejemplo
+  fetch("lib/flipbook.js").then(r => r.ok ? r.text() : "").then(src => {
+    const f = FX.find(x => x.id === "book"); if (!f || !src) return;
+    f.code = [
+      '<div id="revista" style="width:100%;height:80vh"></div>',
+      "<style>",
+      ".pg{position:absolute;inset:0;padding:10cqw;font:400 5cqw/1.4 Georgia,serif}",
+      ".pg h2{font-size:14cqw;line-height:1;margin:0 0 4cqw}",
+      ".pg.dark{background:#111;color:#E8C88A}",
+      "</style>",
+      "<script>", src.trim(),
+      "BFBook(document.getElementById('revista'), [",
+      "  '<div class=\"pg dark\"><h2>Mi revista</h2><p>Toca para abrir</p></div>',",
+      "  '<div class=\"pg\"><h2>Página 2</h2><p>Escribe aquí.</p></div>',",
+      "  '<div class=\"pg\"><h2>Página 3</h2><p>Pon fotos con &lt;img&gt;.</p></div>',",
+      "  '<div class=\"pg\"><h2>Página 4</h2></div>',",
+      "  '<div class=\"pg\"><h2>Página 5</h2></div>',",
+      "  '<div class=\"pg dark\"><h2>Fin</h2></div>'",
+      "], { auto: false });",
+      "<\/script>"
+    ].join("\n");
+  }).catch(() => {});
 
   const storeRender = {
     iconos(inHub) {
@@ -835,9 +902,9 @@ void main(){
     },
     efectos(inHub) {
       return '<div class="store-grid effects">' + FX.map(f =>
-        '<div class="item effect-row' + (inHub && hub.fx === f.id ? " is-on" : "") + '"><div class="effect-stage" data-stage="' + f.id + '">' + f.stage + "</div>" +
+        '<div class="item effect-row' + (inHub && hub.fx === f.id ? " is-on" : "") + (f.tall ? " is-tall" : "") + '"><div class="effect-stage" data-stage="' + f.id + '">' + f.stage + "</div>" +
         '<div class="effect-copy"><h3>' + esc(f.name) + "</h3><p>" + esc(f.desc) + '</p><div class="item-actions" style="margin-top:1rem">' +
-        (inHub ? '<button type="button" class="mini mini-solid" data-hub-fx="' + f.id + '">' + tr(hub.fx === f.id ? "inUse" : "useSite") + "</button>" : "") +
+        (inHub && !f.noUse ? '<button type="button" class="mini mini-solid" data-hub-fx="' + f.id + '">' + tr(hub.fx === f.id ? "inUse" : "useSite") + "</button>" : "") +
         '<button type="button" class="mini" data-copy-fx="' + f.id + '">' + tr("copyCode") + '</button>' +
         '<button type="button" class="mini" data-dl-fx="' + f.id + '">.html</button></div></div></div>').join("") + "</div>";
     },
@@ -853,6 +920,8 @@ void main(){
   let demoTasks = [];
   function mountDemos(panel) {
     demoTasks = [];
+    (panel.__books || []).forEach(b => b.destroy());
+    panel.__books = $$("[data-demo-book]", panel).map(el => window.BFBook ? window.BFBook(el, portfolioPages(), { auto: true, single: false, fill: 0.86, every: 2400, label: "Portafolio de Franco Brito en forma de revista" }) : null).filter(Boolean);
     $$("[data-demo-flex]", panel).forEach(el => demoTasks.push(flexEngine(el, { base: 220, max: 900, radius: 1.3, ease: 0.12 })));
     // Botón magnético: con ratón responde a ti; sin ratón, un cursor falso lo "atrae" solo (como un vídeo)
     $$("[data-demo-magnet]", panel).forEach(el => {
@@ -962,7 +1031,8 @@ void main(){
       } else if (d.dlSound) {
         const s = SOUNDS.find(x => x.id === d.dlSound);
         renderSound(s).then(buf => download(toWav(buf), "bf-" + s.id + ".wav"));
-      } else if (d.copyFx) copy(FX.find(f => f.id === d.copyFx).code, "Código copiado ✓");
+      } else if (d.bookOpen !== undefined) openBookModal();
+      else if (d.copyFx) copy(FX.find(f => f.id === d.copyFx).code, "Código copiado ✓");
       else if (d.dlFx) {
         const f = FX.find(x => x.id === d.dlFx);
         const html = "<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + f.name + " — Brito Factory</title></head>\n<body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#E8E3D8\">\n" + f.code + "\n</body></html>";
