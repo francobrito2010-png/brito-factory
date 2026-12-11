@@ -2010,3 +2010,93 @@ void main(){
     }
   }
 })();
+
+/* ---------- Cinta de trabajos (scroll horizontal con arrastre) ---------- */
+(function () {
+  "use strict";
+  const belt = document.querySelector("[data-belt]");
+  if (!belt) return;
+  const sticky = belt.querySelector(".belt-sticky"), grid = belt.querySelector("[data-works]");
+  const nEl = belt.querySelector("[data-belt-n]"), tEl = belt.querySelector("[data-belt-t]"), bar = belt.querySelector("[data-belt-bar]"), hint = belt.querySelector("[data-belt-hint]");
+  const rails = belt.querySelectorAll(".belt-rail");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wide = matchMedia("(min-width: 768px)");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const HINT = { pin: { es: "Sigue bajando →", pt: "Continua a descer →", en: "Keep scrolling →" }, swipe: { es: "Desliza →", pt: "Desliza →", en: "Swipe →" } };
+  let pin = false, dist = 0, cur = 0, target = 0, lastLeft = 0, vel = 0, raf = 0, visible = true;
+
+  const cards = () => [...grid.querySelectorAll(".card:not(.is-out)")];
+  const lang = () => (document.documentElement.lang || "es").slice(0, 2);
+  const setHint = () => { if (hint) hint.textContent = (HINT[pin ? "pin" : "swipe"][lang()] || HINT.pin.es); };
+
+  function measure() {
+    pin = wide.matches && !reduce;
+    belt.classList.toggle("is-pin", pin);
+    belt.classList.toggle("is-live", !reduce);
+    if (pin) {
+      dist = Math.max(0, grid.scrollWidth - sticky.clientWidth);
+      belt.style.setProperty("--belt-h", (sticky.offsetHeight + dist) + "px");
+    } else {
+      belt.style.removeProperty("--belt-h"); grid.style.removeProperty("--x");
+    }
+    if (tEl) tEl.textContent = String(cards().length).padStart(2, "0");
+    setHint(); kick();
+  }
+
+  function frame() {
+    raf = 0;
+    const list = cards();
+    let speed = 0, progress = 0;
+    if (pin) {
+      const top = -belt.getBoundingClientRect().top;
+      target = -clamp(top, 0, dist);
+      const prev = cur;
+      cur += (target - cur) * 0.11;            // inercia: la cinta "arrastra"
+      if (Math.abs(target - cur) < 0.1) cur = target;
+      grid.style.setProperty("--x", cur.toFixed(1) + "px");
+      speed = (target - cur) * 0.06 + (cur - prev) * 0.02;
+      progress = dist ? -cur / dist : 0;
+      rails.forEach((r) => r.style.setProperty("--rail-x", (cur * 1.4).toFixed(1) + "px"));
+    } else {
+      const left = grid.scrollLeft;
+      vel += ((left - lastLeft) - vel) * 0.35; lastLeft = left;
+      vel *= 0.9;
+      speed = -vel * 0.12;
+      const max = grid.scrollWidth - grid.clientWidth;
+      progress = max > 0 ? left / max : 0;
+      rails.forEach((r) => r.style.setProperty("--rail-x", (-left * 1.4).toFixed(1) + "px"));
+    }
+    const skew = clamp(speed, -9, 9);
+    grid.style.setProperty("--skew", skew.toFixed(2));
+    grid.style.setProperty("--squash", Math.min(Math.abs(skew) * 0.006, 0.05).toFixed(3));
+    // Cada web reacciona según su distancia al centro de la pantalla
+    const mid = innerWidth / 2; let best = 0, bestD = Infinity;
+    list.forEach((c, i) => {
+      const r = c.getBoundingClientRect(), d = (r.left + r.width / 2 - mid) / innerWidth;
+      c.style.setProperty("--off", clamp(d, -1, 1).toFixed(3));
+      c.style.setProperty("--far", clamp(Math.abs(d) * 1.4 - 0.35, 0, 1).toFixed(3));
+      if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
+    });
+    if (nEl) nEl.textContent = String(best + 1).padStart(2, "0");
+    if (bar) bar.style.setProperty("--p", progress.toFixed(3));
+    const moving = pin ? Math.abs(target - cur) > 0.1 : Math.abs(vel) > 0.05;
+    if (moving && visible) kick();
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  addEventListener("scroll", kick, { passive: true });
+  grid.addEventListener("scroll", kick, { passive: true });
+  addEventListener("resize", measure);
+  wide.addEventListener("change", measure);
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) kick(); }).observe(belt);
+  if ("ResizeObserver" in window) new ResizeObserver(() => measure()).observe(grid);
+  new MutationObserver(() => { measure(); }).observe(grid, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(setHint).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  // Al filtrar, vuelve al principio de la cinta
+  document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
+    if (pin) { const y = belt.getBoundingClientRect().top + scrollY; if (scrollY > y) scrollTo({ top: y, behavior: "instant" }); cur = target = 0; }
+    else grid.scrollTo({ left: 0 });
+  }));
+  measure();
+  addEventListener("load", measure, { once: true });
+})();
