@@ -1520,3 +1520,6 @@ html.book-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
 @media (max-width: 380px) { .hero-title { font-size: clamp(2.6rem, 13.5vw, 4rem); } }
 .flex-line .wd { display: inline-block; white-space: nowrap; }
+/* Portada: el texto y los botones siempre uno debajo del otro */
+.hero-copy .hero-foot { grid-template-columns: 1fr; align-items: start; }
+.hero-copy .hero-lede { max-width: 40ch; }
