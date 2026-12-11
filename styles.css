@@ -1383,3 +1383,140 @@ html[data-cur="flecha"], html[data-cur="flecha"] * {
 .book-nav:hover, .book-close:hover { border-color: var(--acc); color: var(--acc); }
 .book-hint { text-align: center; color: rgba(236, 231, 221, .5); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; margin-top: 8px; }
 html.book-open { overflow: hidden; }
+
+
+/* =============================================================
+   10. REDISEÑO PREMIUM — tipografía condensada, acento serif,
+   vitrina 3D de trabajos (solo CSS), franja y botón flotante.
+   Basado en la investigación de referencias/ (dic 2026).
+   ============================================================= */
+:root {
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+/* Tipografía: titulares condensados y pesados, un acento editorial */
+.sec-title {
+  font-weight: 800; text-transform: uppercase; line-height: .9;
+  letter-spacing: -0.012em; font-variation-settings: "wdth" 66;
+  font-size: clamp(2.5rem, 6.4vw, 5.8rem);
+}
+.sec-title em {
+  font-family: var(--serif); font-style: italic; font-weight: 400;
+  text-transform: none; letter-spacing: -0.01em; font-variation-settings: normal;
+  font-size: 1.08em; line-height: .9;
+}
+.eyebrow { font-family: var(--mono); font-size: .7rem; letter-spacing: .14em; font-variation-settings: normal; font-weight: 500; }
+.btn { border-radius: 6px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .76rem; }
+.card-title { font-weight: 750; text-transform: uppercase; font-variation-settings: "wdth" 72; letter-spacing: 0; font-size: 1.5rem; }
+.card-did { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; color: var(--muted); margin-top: .35rem; }
+.pack h3, .steps h3 { text-transform: uppercase; font-weight: 750; font-variation-settings: "wdth" 72; letter-spacing: 0; }
+.faq-list summary { font-weight: 600; font-variation-settings: "wdth" 80; }
+
+/* ---- Portada: oferta a la izquierda, vitrina 3D a la derecha ---- */
+.hero {
+  grid-template-rows: none; grid-template-columns: 1fr; align-content: center;
+  gap: clamp(1.5rem, 3vw, 2.5rem); padding-top: 6.5rem;
+}
+.hero-copy { display: grid; gap: clamp(1.2rem, 2.4vw, 2rem); align-content: center; position: relative; z-index: 2; }
+.hero-title {
+  font-size: clamp(3.3rem, min(11.5vw, 15svh), 10.5rem);
+  line-height: .86; letter-spacing: -0.01em; text-transform: uppercase; align-self: start;
+}
+.hero-title .flex-line { font-weight: 820; font-variation-settings: "wght" 820, "wdth" 64; }
+.hero-serif {
+  display: block; font-family: var(--serif); font-style: italic; font-weight: 400;
+  text-transform: none; letter-spacing: -0.01em; color: var(--acc);
+  font-size: .78em; line-height: 1.05; padding-left: .04em;
+}
+.hero-foot { gap: 1.4rem; }
+.proof { grid-column: 1 / -1; }
+.clients { grid-column: 1 / -1; font-size: .8rem; color: var(--muted); }
+.clients a { color: var(--fg); border-bottom: 1px solid var(--acc); }
+.clients a:hover { color: var(--acc); }
+
+/* Vitrina 3D: anillo de portadas reales que gira (perspectiva CSS) */
+.showcase {
+  --tx: 0; --ty: 0; --w: min(64vw, 300px); --r: calc(var(--w) * 1.25);
+  position: relative; height: calc(var(--w) * 0.95); perspective: 1100px;
+  display: grid; place-items: center; z-index: 1;
+}
+.ring {
+  position: relative; width: var(--w); aspect-ratio: 16 / 10; transform-style: preserve-3d;
+  transform: translateZ(calc(var(--r) * -1)) rotateX(calc(-6deg + var(--ty) * -12deg)) rotateY(calc(var(--tx) * 24deg));
+}
+.ring::before { content: ""; position: absolute; inset: 0; transform-style: preserve-3d; }
+.ring > .panel {
+  position: absolute; inset: 0; padding: 0; border: 1px solid var(--faint); border-radius: 10px; overflow: hidden;
+  background: #151513; cursor: pointer; backface-visibility: hidden;
+  transform: rotateY(calc(var(--i) * 360deg / var(--n) + var(--spin, 0deg))) translateZ(var(--r));
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.7);
+  transition: border-color .4s var(--ease-out);
+}
+.ring > .panel img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.ring > .panel span {
+  position: absolute; left: .7rem; bottom: .6rem; font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+  color: #ECE7DD; background: rgba(15,15,14,.78); padding: .3rem .5rem; border-radius: 4px;
+}
+.ring > .panel:hover, .ring > .panel:focus-visible { border-color: var(--acc); }
+@property --spin { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.ring { animation: bf-spin 38s linear infinite; }
+.showcase:hover .ring, .showcase.is-paused .ring { animation-play-state: paused; }
+@keyframes bf-spin { to { --spin: -360deg; } }
+.showcase::after {
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: 2%; height: 30px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 22%, transparent), transparent);
+  filter: blur(8px); pointer-events: none;
+}
+.showcase-hint { position: absolute; bottom: -1.6rem; font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+@media (min-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); min-height: 100svh; }
+  .showcase { --w: min(30vw, 440px); height: auto; min-height: 62svh; }
+  .hero-title { font-size: clamp(3.5rem, min(6.3vw, 14svh), 8.6rem); }
+}
+
+/* Franja animada bajo la portada */
+.marquee { overflow: hidden; border-block: 1px solid var(--faint); background: #0F0F0E; color: #ECE7DD; padding: .9rem 0; }
+.marquee-track { display: flex; width: max-content; animation: bf-marquee 32s linear infinite; }
+.marquee-track span {
+  font-weight: 800; text-transform: uppercase; font-variation-settings: "wdth" 66; white-space: nowrap;
+  font-size: clamp(1.6rem, 4vw, 3rem); letter-spacing: .01em; padding-right: .3em;
+}
+@keyframes bf-marquee { to { transform: translateX(-50%); } }
+
+/* Contacto: título condensado + acento serif */
+.contact-title { text-transform: uppercase; letter-spacing: -0.01em; line-height: .86; }
+.contact-title .flex-line { font-variation-settings: "wght" 820, "wdth" 64; }
+.contact-serif { display: block; font-family: var(--serif); font-style: italic; text-transform: none; color: var(--acc); font-size: .8em; line-height: 1.05; }
+
+/* Botón flotante de presupuesto */
+.wa-float {
+  position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 60;
+  display: inline-flex; align-items: center; gap: .55rem; height: 52px; padding: 0 1.2rem 0 1rem; border-radius: 999px;
+  background: #ECE7DD; color: #0F0F0E; font-weight: 700; font-size: .8rem; letter-spacing: .04em; text-transform: uppercase;
+  box-shadow: 0 14px 34px -10px rgba(0,0,0,.6);
+  transform: translateY(140%); opacity: 0; transition: transform .6s var(--ease-out), opacity .4s, background .3s;
+}
+.wa-float svg { width: 22px; height: 22px; color: #1E9E55; }
+.wa-float.is-on { transform: none; opacity: 1; }
+.wa-float:hover { background: var(--acc); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ring, .marquee-track { animation: none; }
+}
+
+/* Móvil: el botón de la barra se sustituye por el flotante y el de la portada */
+@media (max-width: 599px) { .nav-actions > .btn-solid { display: none; } }
+
+/* Correcciones tras revisión: contraste, foco, titular flexible, pausas */
+:root { --muted: color-mix(in srgb, var(--fg) 68%, transparent); }
+.hero-copy { min-width: 0; }
+.hero-title .flex-line { white-space: normal; }
+.showcase.is-held .ring, .showcase:focus-within .ring { animation-play-state: paused; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.ring > .panel span em { font-style: normal; color: #0F0F0E; background: var(--acc); padding: .1rem .35rem; border-radius: 3px; margin-left: .35rem; }
+.clients { margin-top: -.2rem; }
+@media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
+@media (max-width: 380px) { .hero-title { font-size: clamp(2.6rem, 13.5vw, 4rem); } }
+.flex-line .wd { display: inline-block; white-space: nowrap; }

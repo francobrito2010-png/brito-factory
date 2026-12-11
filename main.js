@@ -195,17 +195,19 @@ void main(){
     el.dataset.split = "1";
     const txt = el.textContent;
     el.textContent = "";
-    for (const c of txt) {
-      const s = document.createElement("span");
-      s.className = "ch";
-      s.textContent = c === " " ? " " : c;
-      el.appendChild(s);
-    }
+    txt.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { el.appendChild(document.createTextNode(" ")); return; }
+      const w = document.createElement("span");
+      w.className = "wd";
+      for (const c of part) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c; w.appendChild(s); }
+      el.appendChild(w);
+    });
   }
 
   function flexEngine(el, opts) {
     splitChars(el);
-    const base = +(el.dataset.base || opts.base || 220), max = +(el.dataset.max || opts.max || 880);
+    const base = +(el.dataset.base || opts.base || 220), max = +(el.dataset.max || opts.max || 880), wb = +(el.dataset.wdth || 100);
     let chars = $$(".ch", el).map(s => ({ s, t: 0, intro: 0 }));
     const state = { visible: true, born: null };
     if ("IntersectionObserver" in window) {
@@ -235,13 +237,14 @@ void main(){
         c.intro = clamp((t - state.born - i * 0.06) / 1.1, 0, 1);
         const intro = 1 - Math.pow(1 - c.intro, 3);
         const w = 100 + (base - 100) * intro + (max - base) * c.t;
-        const wd = 100 + 22 * c.t;
+        const wd = wb + 22 * c.t;
         c.s.style.fontVariationSettings = '"wght" ' + w.toFixed(1) + ', "wdth" ' + wd.toFixed(1);
       }
     };
   }
 
   function initFlex() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     $$("[data-flex]").forEach((el, i) => tasks.push(flexEngine(el, { phase: i * 1.7 })));
   }
 
@@ -555,10 +558,10 @@ void main(){
     const TG = window.__TAGS_I18N__ && window.__TAGS_I18N__[LANG];
     if (!w || (!x && !TG)) return w;
     const X = x || {};
-    const o = Object.assign({}, w, { title: X.title || w.title, client: X.client || w.client, summary: X.summary || w.summary,
+    const o = Object.assign({}, w, { did: X.did || w.did, title: X.title || w.title, client: X.client || w.client, summary: X.summary || w.summary,
       tags: TG && w.tags ? w.tags.map(t => TG[t] || t) : w.tags });
     if (!x) return o;
-    if (w.post) o.post = Object.assign({}, w.post, { story: x.story || w.post.story, built: x.built || w.post.built });
+    if (w.post) o.post = Object.assign({}, w.post, { note: x.note || w.post.note, story: x.story || w.post.story, built: x.built || w.post.built });
     return o;
   }
 
@@ -571,6 +574,7 @@ void main(){
       return '<button type="button" class="card' + (slot ? " is-slot" : "") + '" data-id="' + esc(w.id) + '" data-line="' + esc(w.line) + '" style="view-transition-name:vt-' + esc(w.id) + '">' +
         '<div class="card-cover"><span class="card-status" data-s="' + esc(w.status) + '">' + esc(tr("status_" + w.status)) + "</span>" + artHTML(w) + "</div>" +
         '<div class="card-meta"><h3 class="card-title">' + esc(w.title) + '</h3><span class="card-line">' + esc(lineName(w.line)) + " · " + esc(w.year) + "</span></div>" +
+        '<p class="card-did">' + (w.did || []).slice(0, 3).map(esc).join(" · ") + "</p>" +
         (w.post ? '<span class="card-read">' + esc(tr("read")) + ' <i aria-hidden="true">→</i></span>' : "") +
         "</button>";
     }).join("");
@@ -1816,8 +1820,13 @@ void main(){
     $$("[data-filter]").forEach(b => { if (b.dataset.filter !== "all") b.textContent = lineName(b.dataset.filter); });
     // Título del contacto (letras elásticas: se vuelven a partir)
     const CT = { es: ["¿Hacemos", "tu web?"], pt: ["Fazemos", "o teu site?"], en: ["Shall we build", "your site?"] }[LANG];
-    $$(".contact-title .flex-line").forEach((el, i) => { if (CT[i] && el.__txt !== CT[i]) { el.textContent = CT[i]; el.dataset.split = ""; el.__txt = CT[i]; } });
-    const ctt = $(".contact-title"); if (ctt) ctt.setAttribute("aria-label", CT.join(" "));
+    const relabel = (sel, T) => {
+      $$(sel + " .flex-line").forEach((el, i) => { if (T[i] && el.__txt !== T[i]) { el.textContent = T[i]; el.dataset.split = ""; el.__txt = T[i]; } });
+      const serif = $(sel + " .hero-serif, " + sel + " .contact-serif"); if (serif) serif.textContent = T[T.length - 1];
+      const h = $(sel); if (h) h.setAttribute("aria-label", T.join(" "));
+    };
+    relabel(".contact-title", CT);
+    relabel(".hero-title", { es: ["Webs que", "traen clientes", "a tu negocio."], pt: ["Sites que", "trazem clientes", "ao teu negócio."], en: ["Websites that", "bring customers", "to your business."] }[LANG]);
     // Indicador lateral
     sections.forEach(s => { s.name = tr("sec_" + s.el.dataset.name); });
     const rn = $("[data-rail-name]"); if (rn && sections[tone.idx]) rn.textContent = sections[tone.idx].name;
@@ -1932,7 +1941,72 @@ void main(){
     io.unobserve(e.target);
     const el = e.target, to = +el.dataset.countTo, t0 = performance.now(), dur = 1100;
     const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-    el.textContent = "0"; requestAnimationFrame(step);
+    el.textContent = "0"; requestAnimationFrame(step); setTimeout(() => { el.textContent = to; }, dur + 400);
   }), { threshold: 0.6 });
   els.forEach((el) => io.observe(el));
+})();
+
+/* ---------- Rediseño: vitrina 3D de trabajos + botón flotante ---------- */
+(function () {
+  "use strict";
+  const data = window.__BRAND__ || {}, $ = (q) => document.querySelector(q);
+  const lang = () => (document.documentElement.lang || "es").slice(0, 2);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Vitrina: anillo 3D con las portadas reales (solo CSS 3D, sin librerías)
+  const ring = $("[data-ring]"), show = $("[data-showcase]");
+  const works = (data.works || []).filter((w) => w.image);
+  if (ring && show && works.length) {
+    ring.style.setProperty("--n", works.length);
+    const E = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const PROP = { es: "Propuesta", pt: "Proposta", en: "Proposal" };
+    ring.setAttribute("aria-hidden", "true");
+    ring.innerHTML = works.map((w, i) =>
+      '<button type="button" class="panel" tabindex="-1" style="--i:' + i + '" data-panel="' + E(w.id) + '">' +
+      '<img src="' + E(w.image) + '" alt="" decoding="async"' + (i < 3 ? "" : ' fetchpriority="low"') + '><span>' + E(w.title) +
+      (w.status !== "entregado" ? ' <em data-prop>' + E(PROP[lang()] || PROP.es) + "</em>" : "") + "</span></button>").join("");
+    new MutationObserver(() => ring.querySelectorAll("[data-prop]").forEach((e) => { e.textContent = PROP[lang()] || PROP.es; })).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    // En táctil: tocar fuera de una web pausa / reanuda el giro
+    show.addEventListener("click", (e) => { if (!e.target.closest("[data-panel]")) show.classList.toggle("is-held"); });
+    ring.addEventListener("click", (e) => {
+      const p = e.target.closest("[data-panel]"); if (!p) return;
+      const card = document.querySelector('.card[data-id="' + p.dataset.panel + '"]');
+      if (card) card.click();
+    });
+    if (!reduce && matchMedia("(hover: hover)").matches) {
+      show.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+      const loop = () => {
+        cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+        show.style.setProperty("--tx", cx.toFixed(3)); show.style.setProperty("--ty", cy.toFixed(3));
+        raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loop) : 0;
+      };
+      show.addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
+    }
+    // Pausa el giro cuando no se ve (ahorra batería)
+    if ("IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((e) => show.classList.toggle("is-paused", !e.isIntersecting))).observe(show);
+  }
+
+  // Botón flotante de presupuesto por WhatsApp (aparece al pasar la portada)
+  const fl = $("[data-wa-float]"), hero = $(".hero"), contact = $("#contacto");
+  const wa = ((data.contact || {}).whatsapp || "").replace(/\D/g, "");
+  if (fl && hero) {
+    const MSG = { es: "Hola Franco, vi tu portafolio y quiero una web para mi negocio: ", pt: "Olá Franco, vi o teu portefólio e quero um site para o meu negócio: ", en: "Hi Franco, I saw your portfolio and I want a website for my business: " };
+    const LBL = { es: "Pedir presupuesto", pt: "Pedir orçamento", en: "Get a quote" };
+    const sync = () => {
+      const l = MSG[lang()] ? lang() : "es";
+      if (wa) { fl.href = "https://wa.me/" + wa + "?text=" + encodeURIComponent(MSG[l]); fl.target = "_blank"; fl.rel = "noopener"; }
+      fl.querySelector("span").textContent = LBL[l];
+    };
+    sync();
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    fl.hidden = false;
+    let pastHero = false, atContact = false;
+    const upd = () => { const on = pastHero && !atContact; fl.classList.toggle("is-on", on); fl.inert = !on; fl.setAttribute("aria-hidden", String(!on)); };
+    upd();
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([e]) => { pastHero = !e.isIntersecting && e.boundingClientRect.bottom < 0; upd(); }, { threshold: 0 }).observe(hero);
+      if (contact) new IntersectionObserver(([e]) => { atContact = e.isIntersecting; upd(); }, { threshold: 0.05 }).observe(contact);
+    }
+  }
 })();
