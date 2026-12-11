@@ -519,6 +519,8 @@ void main(){
      8. OBRA — tarjetas, filtros, hoja de detalle
      ============================================================= */
   const LINE_ART = {
+    hosteleria: ["#C49A5A", "#3B2A1A", "#0F0F0E"],
+    tienda:     ["#CC7A4C", "#3A1F12", "#100C0A"],
     web:        ["#C49A5A", "#3B2A1A", "#0F0F0E"],
     app:        ["#8C98A6", "#1F262E", "#0E1013"],
     juego:      ["#A4533F", "#2A1512", "#0F0D0C"],
@@ -631,7 +633,7 @@ void main(){
       if (post) {
         post.innerHTML = !p ? "" :
           (p.note ? '<p class="post-note">' + esc(p.note) + "</p>" : "") +
-          (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : w.line === "web" ? "house" : "idea")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
+          (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : kind === "web" ? "house" : "idea")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
           (p.built && p.built.length ? '<section class="post-block"><h4>' + esc(tr("built")) + '</h4><ul class="post-list">' + p.built.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></section>" : "") +
           (p.changes && p.changes.length ? '<section class="post-block"><h4>' + esc(tr("changes")) + '</h4><ol class="post-log">' + p.changes.map(c => "<li><time>" + esc(c.date) + "</time><span>" + esc(c.text) + "</span></li>").join("") + "</ol></section>" : "") +
           (w.url ? '<div class="post-end"><p>' + esc(tr(isGame ? "seeGame" : kind === "web" ? "seeIt" : "tryIt")) + '</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : "") + '>' + esc(tr(isGame ? "playX" : kind === "web" ? "visitX" : L1)) + (kind === "web" || isGame ? " " + esc(w.title) : "") + (playable ? "" : " ↗") + "</a></div>" : "");
@@ -677,7 +679,7 @@ void main(){
       const want = e.target.closest("[data-want]");
       if (want) {
         e.preventDefault();
-        const map = { web: "una web", app: "una app", juego: "un juego", software: "software a medida", imagen: "imágenes", publicidad: "publicidad" };
+        const map = { hosteleria: "hosteleria", tienda: "tienda", web: "una web" };
         const box = $('.order-lines input[value="' + map[want.dataset.want] + '"]');
         if (box) box.checked = true;
         closeWork();
@@ -1594,7 +1596,7 @@ void main(){
     }
 
     // Explora: Webs, Apps, Juegos… directos a la obra
-    const EX_ICON = { web: "app", app: "capas", juego: "mando", software: "terminal", imagen: "imagen", publicidad: "megafono" };
+    const EX_ICON = { hosteleria: "chispa", tienda: "capas", web: "app", app: "capas", juego: "mando", software: "terminal", imagen: "imagen", publicidad: "megafono" };
     const exGrid = $("[data-explore]");
     function renderExplore() {
       if (!exGrid) return;
@@ -1813,7 +1815,7 @@ void main(){
     $$("[data-line-list] [data-line]").forEach(a => { const n = $(".ln-name", a), h = $(".ln-hint", a); if (n) n.textContent = lineName(a.dataset.line); if (h) h.textContent = tr("hint_" + a.dataset.line); });
     $$("[data-filter]").forEach(b => { if (b.dataset.filter !== "all") b.textContent = lineName(b.dataset.filter); });
     // Título del contacto (letras elásticas: se vuelven a partir)
-    const CT = { es: ["¿Fabricamos", "algo?"], pt: ["Fabricamos", "algo?"], en: ["Shall we", "build it?"] }[LANG];
+    const CT = { es: ["¿Hacemos", "tu web?"], pt: ["Fazemos", "o teu site?"], en: ["Shall we build", "your site?"] }[LANG];
     $$(".contact-title .flex-line").forEach((el, i) => { if (CT[i] && el.__txt !== CT[i]) { el.textContent = CT[i]; el.dataset.split = ""; el.__txt = CT[i]; } });
     const ctt = $(".contact-title"); if (ctt) ctt.setAttribute("aria-label", CT.join(" "));
     // Indicador lateral
@@ -1833,7 +1835,7 @@ void main(){
   }
 
   /* ---------- PAQUETES + TESTIMONIOS ---------- */
-  const PACK_LINE = { web: "una web", app: "una app", software: "software a medida", imagen: "imágenes", publicidad: "publicidad" };
+  const PACK_LINE = { hosteleria: "hosteleria", tienda: "tienda", web: "una web" };
   function renderPacks() {
     const box = $("[data-packs]"); if (!box || !data.packages) return;
     box.innerHTML = data.packages.map((p, i) => {
@@ -1918,4 +1920,19 @@ void main(){
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+})();
+
+/* ---------- Cifras que cuentan al aparecer (portada) ---------- */
+(function () {
+  "use strict";
+  const els = document.querySelectorAll("[data-count-to]");
+  if (!els.length || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const el = e.target, to = +el.dataset.countTo, t0 = performance.now(), dur = 1100;
+    const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = "0"; requestAnimationFrame(step);
+  }), { threshold: 0.6 });
+  els.forEach((el) => io.observe(el));
 })();

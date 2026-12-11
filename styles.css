@@ -190,6 +190,7 @@ input, textarea { font: inherit; color: inherit; }
 .work { background: #1B1A17; color: #ECE7DD; }
 .store { background: #E8E3D8; color: #141412; }
 .process { background: #D9D2C3; color: #141412; }
+.faq { background: #E8E3D8; color: #141412; }
 .about, .packs { background: #1E1712; color: #EFE6DA; }
 /* Con JS: el color lo lleva el fondo vivo y cambia al hacer scroll */
 .js-tone .tone { background: transparent; color: var(--fg); }
@@ -206,7 +207,7 @@ input, textarea { font: inherit; color: inherit; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 0 var(--acc); animation: pulse 2.6s infinite; }
 .hero-title {
   align-self: center; display: grid;
-  font-size: clamp(4.2rem, 20vw, 17.5rem);
+  font-size: clamp(4.2rem, min(20vw, 24svh), 17.5rem);
   line-height: .84; letter-spacing: -0.045em; text-transform: none;
   user-select: none;
 }
@@ -217,6 +218,12 @@ input, textarea { font: inherit; color: inherit; }
 .hero-lede { max-width: 42ch; font-size: clamp(1rem, 1.4vw, 1.18rem); color: var(--muted); }
 .hero-lede b { color: var(--fg); font-weight: 500; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: .7rem; }
+/* Cifras de confianza */
+.proof { list-style: none; padding: 1.4rem 0 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 1.6rem; border-top: 1px solid var(--faint); }
+.proof li { display: grid; gap: .25rem; }
+.proof b { font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 300; line-height: 1; letter-spacing: -0.03em; color: var(--acc); font-variant-numeric: tabular-nums; }
+.proof span { font-size: .78rem; color: var(--muted); max-width: 18ch; }
+@media (min-width: 720px) { .proof { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .hero-hint { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); justify-self: end; display: none; }
 
 /* ---- Color: carrusel de paletas ---- */
@@ -460,6 +467,20 @@ input, textarea { font: inherit; color: inherit; }
 .step-num { font-size: .75rem; color: var(--acc); letter-spacing: .1em; }
 .steps h3 { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 350; letter-spacing: -0.02em; font-variation-settings: "wdth" 92; }
 .steps p { color: var(--muted); max-width: 34ch; }
+
+/* ---- Preguntas frecuentes ---- */
+.faq { padding-bottom: clamp(4rem, 8vw, 6rem); }
+.faq-list { border-top: 1px solid var(--faint); max-width: 62rem; }
+.faq-list details { border-bottom: 1px solid var(--faint); }
+.faq-list summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem;
+  padding: 1.5rem 0; font-size: clamp(1.15rem, 2.2vw, 1.7rem); font-weight: 350; letter-spacing: -0.015em; font-variation-settings: "wdth" 92;
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; flex: none; font-weight: 250; font-size: 1.6em; line-height: 1; color: var(--acc); transition: transform .35s ease; }
+.faq-list details[open] summary::after { transform: rotate(45deg); }
+.faq-list summary:hover { color: var(--acc); }
+.faq-list details p { color: var(--muted); max-width: 52ch; padding: 0 0 1.6rem; font-size: 1.02rem; }
 
 /* ---- Sobre mí ---- */
 .about-grid { display: grid; gap: 2.5rem; align-items: center; }
