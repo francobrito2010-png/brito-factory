@@ -2077,7 +2077,7 @@ void main(){
       c.style.setProperty("--far", clamp(Math.abs(d) * 1.4 - 0.35, 0, 1).toFixed(3));
       if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
     });
-    if (nEl) nEl.textContent = String(best + 1).padStart(2, "0");
+    if (nEl && !belt.classList.contains("is-3d")) nEl.textContent = String(best + 1).padStart(2, "0");
     if (bar) bar.style.setProperty("--p", progress.toFixed(3));
     const moving = pin ? Math.abs(target - cur) > 0.1 : Math.abs(vel) > 0.05;
     if (moving && visible) kick();
