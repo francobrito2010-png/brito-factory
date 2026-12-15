@@ -17,3 +17,9 @@ for i, sel in ELEGIDAS.items():
         im = Image.open(f"{D}/{i}-m{k}.png").convert("RGB").resize((840, 1818), Image.LANCZOS)
         p = f"{O}/{i}-m{k}.webp"; im.save(p, "WEBP", quality=80, method=6); tot += os.path.getsize(p)
 print(round(tot / 1e6, 1), "MB")
+# Tarjetas del carrusel 3D en el movil: la web en su version movil, para la pantalla del telefono (<id>-3dm.webp)
+for i in ELEGIDAS:
+    src = f"{O}/{i}-m1.webp"
+    if len(sys.argv) > 1 and i not in sys.argv[1:] or not os.path.exists(src): continue
+    im = Image.open(src).convert("RGB")
+    im.resize((600, 1299), Image.LANCZOS).save(f"{O}/../{i}-3dm.webp", "WEBP", quality=80, method=6)
