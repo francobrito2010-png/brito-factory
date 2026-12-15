@@ -1141,7 +1141,7 @@ void main(){
      11. COLORES DE LA CASA — carrusel de paletas que recolorea todo
      ============================================================= */
   const THEMES = data.themes || [];
-  let themeIdx = 0;
+  let themeIdx = 0, elegido = false;
 
   // Convierte 4 colores (profundo → claro) en los colores de cada sección
   function themeRoles(t) {
@@ -1164,7 +1164,8 @@ void main(){
   function applyTheme(i, opts) {
     if (!THEMES.length) return;
     themeIdx = (i + THEMES.length) % THEMES.length;
-    const t = THEMES[themeIdx];
+    const t = THEMES[themeIdx], auto = opts && opts.auto;
+    if (!auto && !(opts && opts.silent)) elegido = true; // la persona ha escogido: el ciclo para
     if (t.original) {
       sections.forEach(s => { s.bg = s.orig.bg; s.fg = s.orig.fg; s.acc = s.orig.acc; });
       tone.tAcc2 = hex(t.colors[1]);
@@ -1174,7 +1175,7 @@ void main(){
       tone.tAcc2 = r.acc2;
     }
     if (tone.retarget) tone.retarget();
-    try {
+    if (!auto) try {
       localStorage.setItem("bf-theme", t.id);
       const s0 = sections[0]; // color de la portada: lo usa la entrada en la próxima visita
       if (t.original || !s0) localStorage.removeItem("bf-tono");
@@ -1197,7 +1198,21 @@ void main(){
         track.scrollTo({ left, behavior: "smooth" });
       }
     }
-    if (!(opts && opts.silent)) { toast(tr("colorT") + ": " + t.name); ui("tic", 0.12); }
+    if (!auto && !(opts && opts.silent)) { toast(tr("colorT") + ": " + t.name); ui("tic", 0.12); }
+  }
+
+  // Los colores cambian solos cada 5 s (Medianoche, Bosque, Coral… hasta dar la vuelta) mientras nadie elija uno.
+  // Esperan con la entrada, en otra pestaña, con un panel abierto o escribiendo en el formulario
+  const CADA = 5000;
+  function initCiclo() {
+    if (THEMES.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let primero = THEMES.findIndex(t => t.id === "medianoche");
+    const id = setInterval(() => {
+      if (elegido) return clearInterval(id);
+      const a = document.activeElement;
+      if (document.hidden || window.__bfEntrada || document.querySelector("dialog[open]") || (a && a.matches("input, textarea"))) return;
+      applyTheme(primero >= 0 ? primero : themeIdx + 1, { auto: true }); primero = -1;
+    }, CADA);
   }
 
   function initThemes() {
@@ -1902,7 +1917,7 @@ void main(){
     // El fondo WebGL aparece con su fundido al acabar la entrada: compilarlo antes daría un tirón
     initField: () => window.__bfEntrada ? addEventListener("bf-entrada-fin", () => setTimeout(() => safe(initField, "initField"), 200), { once: true }) : initField(),
     initFlex, initCursor, initMagnetic, initNav,
-    initAncla, initRail, initReveals, initWorks, initSoundToggle, initOrder, initPacks, initHub, initLang };
+    initAncla, initRail, initReveals, initWorks, initSoundToggle, initOrder, initPacks, initHub, initLang, initCiclo };
   async function boot() {
     // Con la entrada en pantalla, se deja un respiro entre paso y paso para no congelarla
     const respiro = () => window.__bfEntrada && new Promise(ok => { const c = new MessageChannel(); requestAnimationFrame(() => { c.port1.onmessage = ok; c.port2.postMessage(0); }); });
