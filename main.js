@@ -26,9 +26,12 @@
 
   /* ---------- Un solo bucle de animación para todo ---------- */
   const tasks = [];
-  let time = 0;
+  let time = 0, vueltas = 0, quieto = 0, parado = 0;
   function loop(ts) {
-    time = ts / 1000;
+    // Durante la entrada: dos vueltas para dejar todo pintado, y quieto hasta que termine
+    if (window.__bfEntrada && vueltas++ > 1) { if (!parado) parado = ts; requestAnimationFrame(loop); return; }
+    if (parado) { quieto += ts - parado; parado = 0; }
+    time = (ts - quieto) / 1000;
     for (let i = 0; i < tasks.length; i++) { try { tasks[i](time); } catch (e) { tasks.splice(i--, 1); console.warn(e); } }
     requestAnimationFrame(loop);
   }
@@ -62,38 +65,77 @@
     root.classList.add("js-tone");
     const meta = $('meta[name="theme-color"]');
 
+    // Posiciones guardadas: así el scroll no obliga al navegador a recalcular la página
+    function medir() {
+      const y0 = scrollY;
+      sections.forEach(s => { const r = s.el.getBoundingClientRect(); s.top = r.top + y0; s.h = r.height || 1; });
+      tone.max = document.documentElement.scrollHeight - innerHeight;
+      tone.vh = innerHeight;
+      target();
+    }
     function target() {
-      const y = scrollY + innerHeight * 0.55;
+      const y = scrollY + tone.vh * 0.55;
       let i = 0;
-      for (let k = 0; k < sections.length; k++) {
-        const r = sections[k].el.getBoundingClientRect();
-        if (r.top + scrollY <= y) i = k;
-      }
+      for (let k = 0; k < sections.length; k++) if (sections[k].top <= y) i = k;
       const s = sections[i], n = sections[i + 1] || s;
-      const r = s.el.getBoundingClientRect();
-      const p = clamp((y - (r.top + scrollY)) / r.height, 0, 1);
-      const t = smooth(clamp((p - 0.62) / 0.38, 0, 1));
+      const t = smooth(clamp((clamp((y - s.top) / s.h, 0, 1) - 0.62) / 0.38, 0, 1));
       tone.tBg = mix(s.bg, n.bg, t); tone.tFg = mix(s.fg, n.fg, t); tone.tAcc = mix(s.acc, n.acc, t);
       tone.idx = t > 0.5 ? Math.min(i + 1, sections.length - 1) : i;
     }
     tone.retarget = target;
-    target();
-    tone.bg = tone.tBg.slice(); tone.fg = tone.tFg.slice(); tone.acc = tone.tAcc.slice();
+    medir();
     addEventListener("scroll", target, { passive: true });
-    addEventListener("resize", target);
+    addEventListener("resize", medir);
+    if ("ResizeObserver" in window) new ResizeObserver(medir).observe(document.body);
 
-    let last = "";
-    tasks.push(() => {
+    // Cambiar una variable en <html> recalcula la página entera en cada fotograma. Por eso los colores
+    // vivos se escriben solo en lo que está en pantalla (.tono); <html> se pone al día al terminar el cambio.
+    const zonas = $$("main > *, .nav, .rail, .cursor, .wa-float").map(el => ({ el, fija: !el.closest("main"), ve: !el.closest("main"), puesto: "" }));
+    zonas.forEach(z => z.el.classList.add("tono"));
+    let key = "", enRaiz = "", escrito = -1, cambio = 0;
+    const pintar = (el) => {
+      el.style.setProperty("--bg", rgbStr(tone.bg));
+      el.style.setProperty("--fg", rgbStr(tone.fg));
+      el.style.setProperty("--acc", rgbStr(tone.acc));
+    };
+    const pintarZonas = () => zonas.forEach(z => { if (z.ve && z.puesto !== key) { z.puesto = key; pintar(z.el); if (!z.cambia) { z.cambia = true; z.el.classList.add("en-cambio"); } } });
+    const pintarRaiz = () => {
+      if (enRaiz === key) return;
+      enRaiz = key; pintar(root);
+      if (meta) meta.setAttribute("content", rgbStr(tone.bg));
+    };
+    const clave = () => tone.bg.concat(tone.fg, tone.acc).map(v => Math.round(v)).join();
+    // Al abrir la web (o con un tema guardado) los colores salen ya puestos, sin pasar por los originales
+    tone.poner = () => {
+      tone.bg = tone.tBg.slice(); tone.fg = tone.tFg.slice(); tone.acc = tone.tAcc.slice(); tone.acc2 = tone.tAcc2.slice();
+      key = clave(); pintarRaiz(); zonas.forEach(z => { z.puesto = key; pintar(z.el); });
+      document.body.style.backgroundColor = rgbStr(tone.bg);
+    };
+    tone.poner();
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => {
+        es.forEach(e => { zonas.find(z => z.el === e.target).ve = e.isIntersecting; });
+        pintarZonas();
+      }, { rootMargin: "12% 0px" });
+      zonas.forEach(z => { if (!z.fija) io.observe(z.el); });
+    } else zonas.forEach(z => { z.ve = true; });
+
+    tasks.push((t) => {
       const k = 0.09;
       tone.bg = mix(tone.bg, tone.tBg, k); tone.fg = mix(tone.fg, tone.tFg, k); tone.acc = mix(tone.acc, tone.tAcc, k);
       tone.acc2 = mix(tone.acc2, tone.tAcc2, 0.05);
-      const key = tone.bg.concat(tone.fg, tone.acc).map(v => Math.round(v)).join();
-      if (key === last) return;
-      last = key;
-      root.style.setProperty("--bg", rgbStr(tone.bg));
-      root.style.setProperty("--fg", rgbStr(tone.fg));
-      root.style.setProperty("--acc", rgbStr(tone.acc));
-      if (meta) meta.setAttribute("content", rgbStr(tone.bg));
+      // El fondo cambia en cada fotograma (WebGL); textos y bordes, 20 veces por segundo: se ve igual y cuesta mucho menos
+      if (t - escrito < 0.05) return;
+      const nueva = clave();
+      if (nueva !== key) {
+        key = nueva; escrito = cambio = t;
+        document.body.style.backgroundColor = rgbStr(tone.bg);
+        pintarZonas();
+        if (root.classList.contains("is-locked")) pintarRaiz(); // con un panel abierto, el panel también cambia
+      } else if (t - cambio > 0.3) {
+        if (enRaiz !== key) pintarRaiz();
+        zonas.forEach(z => { if (z.cambia) { z.cambia = false; z.el.classList.remove("en-cambio"); } });
+      }
     });
   }
 
@@ -157,9 +199,12 @@ void main(){
     // Modo ahorro: en móviles modestos o con "ahorro de datos", menos resolución y 30 fps
     const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ||
       !!(navigator.connection && navigator.connection.saveData);
-    const SCALE = LOW ? 0.34 : 0.5;
-    let lastDraw = -1;
+    const SCALE = LOW || !fineHover ? 0.34 : 0.5;
+    let lastDraw = -1, aw = 0, ah = 0;
     function size() {
+      // En el móvil la barra del navegador cambia el alto al bajar: no se rehace el fondo por eso (parpadeaba)
+      if (innerWidth === aw && Math.abs(innerHeight - ah) < 130) return;
+      aw = innerWidth; ah = innerHeight;
       const w = Math.max(2, Math.round(innerWidth * SCALE)), h = Math.max(2, Math.round(innerHeight * SCALE));
       cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U.uRes, w, h);
     }
@@ -169,12 +214,14 @@ void main(){
     tasks.push((t) => {
       // Con una ficha, el juego o los recursos abiertos, el fondo no se ve: no se pinta
       if (document.querySelector("dialog[open]")) return;
-      if (LOW && t - lastDraw < 1 / 31) return;
-      lastDraw = t;
       const active = pointer.moved && (t - pointer.last) < 1.6;
-      m.x += (pointer.x / innerWidth - m.x) * 0.045;
-      m.y += ((1 - pointer.y / innerHeight) - m.y) * 0.045;
-      m.amt += ((active ? 1 : 0.25) - m.amt) * 0.02;
+      // 30 por segundo bastan (se mueve muy despacio); con el ratón en marcha, todos
+      if ((LOW || !active) && t - lastDraw < 0.03) return;
+      const paso = Math.min(3, (t - lastDraw) * 60) || 1;
+      lastDraw = t;
+      m.x += (pointer.x / aw - m.x) * 0.045 * paso;
+      m.y += ((1 - pointer.y / ah) - m.y) * 0.045 * paso;
+      m.amt += ((active ? 1 : 0.25) - m.amt) * 0.02 * paso;
       gl.uniform1f(U.uTime, t);
       gl.uniform2f(U.uMouse, m.x, m.y);
       gl.uniform1f(U.uAmt, m.amt);
@@ -209,36 +256,46 @@ void main(){
     splitChars(el);
     const base = +(el.dataset.base || opts.base || 220), max = +(el.dataset.max || opts.max || 880), wb = +(el.dataset.wdth || 100);
     let chars = $$(".ch", el).map(s => ({ s, t: 0, intro: 0 }));
-    const state = { visible: true, born: null };
+    const state = { visible: true, born: null, fs: 0, last: -1 };
+    addEventListener("resize", () => { state.fs = 0; });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(es => es.forEach(e => state.visible = e.isIntersecting), { threshold: 0 }).observe(el);
     }
     return function (t) {
       if (el.dataset.split !== "1") { splitChars(el); chars = $$(".ch", el).map(s => ({ s, t: 0, intro: 1 })); }
       if (!state.visible) return;
-      if (state.born === null) state.born = t;
-      const fs = parseFloat(getComputedStyle(el).fontSize) || 100;
-      const R = fs * (opts.radius || 1.05);
+      if (state.born === null) state.born = window.__bfEntrada ? t - 10 : t; // tras la entrada, el titular ya está formado
+      if (!state.fs) state.fs = parseFloat(getComputedStyle(el).fontSize) || 100;
+      const R = state.fs * (opts.radius || 1.05);
       // Puntero real, o uno "fantasma" que respira si no hay ratón
       let px = pointer.x, py = pointer.y;
       const idle = !fineHover || !pointer.moved || (t - pointer.last) > 2.8;
-      const box = el.getBoundingClientRect();
+      // Sin ratón encima respira despacio: 30 por segundo se ven igual que 60
+      const entrando = t - state.born < 1.2 + chars.length * 0.06;
+      if (idle && !entrando && t - state.last < 0.03) return;
+      const ritmo = Math.min(3, (t - state.last) * 60) || 1; state.last = t;
+      // Medir obliga a recalcular la página: con ratón, en cada fotograma; respirando sola, dos veces por segundo
+      if (!idle || entrando || !state.cajas || state.cajas.length !== chars.length || t - state.medido > 0.5) {
+        state.medido = t; state.box = el.getBoundingClientRect(); state.cajas = chars.map(c => c.s.getBoundingClientRect());
+      }
+      const cajas = state.cajas;
       if (idle) {
+        const box = state.box;
         px = box.left + box.width * (0.5 + 0.5 * Math.sin(t * 0.45 + (opts.phase || 0)));
         py = box.top + box.height * 0.5;
       }
       for (let i = 0; i < chars.length; i++) {
-        const c = chars[i];
-        const r = c.s.getBoundingClientRect();
+        const c = chars[i], r = cajas[i];
         const d = Math.hypot(r.left + r.width / 2 - px, (r.top + r.height / 2 - py) * 1.25);
         let target = smooth(clamp(1 - d / R, 0, 1)) * (idle ? 0.55 : 1);
-        c.t += (target - c.t) * (opts.ease || 0.1);
+        c.t += (target - c.t) * Math.min(1, (opts.ease || 0.1) * ritmo);
         // entrada: las letras nacen finas y van ganando cuerpo
         c.intro = clamp((t - state.born - i * 0.06) / 1.1, 0, 1);
         const intro = 1 - Math.pow(1 - c.intro, 3);
         const w = 100 + (base - 100) * intro + (max - base) * c.t;
         const wd = wb + 22 * c.t;
-        c.s.style.fontVariationSettings = '"wght" ' + w.toFixed(1) + ', "wdth" ' + wd.toFixed(1);
+        const v = '"wght" ' + Math.round(w) + ', "wdth" ' + wd.toFixed(1);
+        if (v !== c.v) { c.v = v; c.s.style.fontVariationSettings = v; }
       }
     };
   }
@@ -255,7 +312,7 @@ void main(){
     if (!fineHover) return;
     const cur = $("[data-cursor]");
     if (!cur) return;
-    let x = -100, y = -100, ready = false;
+    let x = -100, y = -100, ready = false, puesto = "";
     addEventListener("pointermove", (e) => {
       if (!ready) { ready = true; x = e.clientX; y = e.clientY; cur.classList.add("is-ready"); }
       const tgt = e.target;
@@ -275,7 +332,8 @@ void main(){
     tasks.push(() => {
       const k = SPEED[root.dataset.cur] || 0.22;
       x += (pointer.x - x) * k; y += (pointer.y - y) * k;
-      cur.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      const pos = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+      if (pos !== puesto) { puesto = pos; cur.style.transform = pos; }
       if (root.dataset.cur === "estela") {
         let px = pointer.x, py = pointer.y;
         trail.forEach((p) => { p.x += (px - p.x) * 0.35; p.y += (py - p.y) * 0.35; px = p.x; py = p.y;
@@ -312,13 +370,26 @@ void main(){
     }, { passive: true });
   }
 
+  // Entrar por #obra o #contacto: la mano y el carrusel cambian el alto de la página al montarse,
+  // así que se mantiene la sección en su sitio hasta que el visitante toca algo (o 12 s)
+  function initAncla() {
+    const id = decodeURIComponent(location.hash.slice(1)), el = id && id !== "top" && document.getElementById(id);
+    const nav = (performance.getEntriesByType("navigation")[0] || {}).type;
+    if (!el || nav === "reload" || nav === "back_forward" || !("ResizeObserver" in window)) return;
+    const ro = new ResizeObserver(() => el.scrollIntoView({ behavior: "instant" }));
+    const gestos = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const fin = () => { ro.disconnect(); gestos.forEach(g => removeEventListener(g, fin, true)); };
+    gestos.forEach(g => addEventListener(g, fin, { capture: true, passive: true }));
+    ro.observe(document.body); setTimeout(fin, 12000);
+  }
+
   function initRail() {
     const num = $("[data-rail-num]"), name = $("[data-rail-name]"), fill = $("[data-rail-fill]");
     if (!num || !sections.length) return;
-    let shown = -1;
+    let shown = -1, lleno = "";
     tasks.push(() => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      fill.style.transform = "scaleY(" + (max > 0 ? scrollY / max : 0).toFixed(4) + ")";
+      const f = (tone.max > 0 ? scrollY / tone.max : 0).toFixed(4);
+      if (f !== lleno) { lleno = f; fill.style.transform = "scaleY(" + f + ")"; }
       if (tone.idx !== shown) {
         shown = tone.idx;
         num.textContent = String(shown + 1).padStart(2, "0");
@@ -603,7 +674,7 @@ void main(){
 
     // Ficha del proyecto. Textos e imágenes en lib/casos.js; si una web aún no está ahí,
     // se usan los de manifest.js, así cualquier trabajo nuevo funciona desde el primer día.
-    function casoHTML(w, kind, playable, visitLabel) {
+    function casoHTML(w, visitLabel) {
       const C = (window.__CASOS__ || {})[w.id], t = C && (C[LANG] || C.es), p = w.post || {};
       const dir = "assets/img/casos/" + w.id + "-";
       const wide = (w.gallery || []).map(g => g.src).filter(x => !/movil/.test(x)), tall = (w.gallery || []).map(g => g.src).filter(x => /movil/.test(x));
@@ -612,7 +683,7 @@ void main(){
       const phones = C ? [1, 2, 3].map(n => dir + "m" + n + ".webp") : tall;
       const img = (src, alt, eager) => '<img src="' + esc(src) + '" alt="' + esc(alt) + '" decoding="async"' + (eager ? "" : ' loading="lazy"') + ">";
       const phone = (src, eager) => '<span class="cs-phone">' + img(src, w.title + " · " + tr("csPhone"), eager) + "</span>";
-      const visit = (big) => w.url ? '<a class="btn btn-solid' + (big || "") + '" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : "") + ">" + esc(visitLabel) + "</a>" : "";
+      const visit = (big) => w.url ? '<a class="btn btn-solid' + (big || "") + '" href="' + esc(w.url) + '" target="_blank" rel="noopener">' + esc(visitLabel) + "</a>" : "";
       const want = '<a class="btn btn-ghost" href="#contacto" data-want="' + esc(w.line) + '">' + esc(tr("want")) + "</a>";
       const all = data.works, nx = wl(all[(all.findIndex(x => x.id === w.id) + 1) % all.length]);
       const nxImg = (window.__CASOS__ || {})[nx.id] ? "assets/img/casos/" + nx.id + "-1.webp" : nx.image;
@@ -636,13 +707,9 @@ void main(){
       const w = wl(data.works.find(x => x.id === id));
       if (!w) return;
       const visitTop = $("[data-sheet-topvisit]");
-      const isGame = w.line === "juego";
-      const playable = ["juego", "app", "software", "publicidad"].includes(w.line) && w.url && !/^https?:/.test(w.url);
-      const kind = isGame ? "game" : w.line === "app" ? "app" : w.line === "software" ? "soft" : w.line === "publicidad" ? "ad" : "web";
-      const L1 = { game: "play", app: "openApp", soft: "openSoft", ad: "openAd", web: "visit" }[kind], LS = { game: "playS", app: "openAppS", soft: "openSoftS", ad: "openAdS", web: "visitS" }[kind];
-      if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr(LS); visitTop.dataset.play = playable ? w.id : ""; }
+      if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr("visitS"); }
       const tt = $("[data-sheet-toptitle]"); if (tt) tt.textContent = w.title;
-      $("[data-caso]").innerHTML = casoHTML(w, kind, playable, tr(L1));
+      $("[data-caso]").innerHTML = casoHTML(w, tr("visit"));
       const CC = (window.__CASOS__ || {})[w.id];
       if (CC && CC.color) sheet.style.setProperty("--cs", CC.color); else sheet.style.removeProperty("--cs");
       sheet.classList.remove("is-scrolled");
@@ -867,7 +934,8 @@ void main(){
     requestAnimationFrame(() => m.classList.add("is-on")); $(".book-stage", m).focus();
   }
   // Código copiable del efecto: el motor real + una revista de ejemplo
-  fetch("lib/flipbook.js").then(r => r.ok ? r.text() : "").then(src => {
+  let bookPedido = false;
+  function cargarBook() { if (bookPedido) return; bookPedido = true; fetch("lib/flipbook.js").then(r => r.ok ? r.text() : "").then(src => {
     const f = FX.find(x => x.id === "book"); if (!f || !src) return;
     f.code = [
       '<div id="revista" style="width:100%;height:80vh"></div>',
@@ -887,7 +955,7 @@ void main(){
       "], { auto: false });",
       "<\/script>"
     ].join("\n");
-  }).catch(() => {});
+  }).catch(() => {}); }
 
   const storeRender = {
     iconos(inHub) {
@@ -1001,26 +1069,6 @@ void main(){
     });
   }
 
-  let storeCurrent = "iconos", storeShow = null;
-  function initStore() {
-    const panel = $("[data-store]"), tabs = $$("[data-tab]");
-    if (!panel || !tabs.length) return;
-    const counts = { iconos: ICONS.length, sonidos: SOUNDS.length, efectos: FX.length, paletas: (data.themes || data.palettes || []).length };
-    $$("[data-count]").forEach(s => s.textContent = counts[s.dataset.count] || "");
-
-    function show(name) {
-      storeCurrent = name;
-      tabs.forEach(t => { const on = t.dataset.tab === name; t.classList.toggle("is-on", on); t.setAttribute("aria-selected", String(on)); });
-      vt(() => { panel.innerHTML = storeRender[name](); mountDemos(panel); if (name === "sonidos") requestAnimationFrame(() => drawWaves(panel)); });
-    }
-    storeShow = show;
-    tabs.forEach(t => t.addEventListener("click", () => show(t.dataset.tab)));
-    show("iconos");
-
-    tasks.push((t) => { for (let i = 0; i < demoTasks.length; i++) demoTasks[i](t); });
-    panel.addEventListener("click", storeClick);
-  }
-
   // Acciones del almacén (copiar, descargar, escuchar). Sirve en la página y en el panel de recursos.
   function storeClick(e) {
     {
@@ -1127,7 +1175,12 @@ void main(){
       tone.tAcc2 = r.acc2;
     }
     if (tone.retarget) tone.retarget();
-    try { localStorage.setItem("bf-theme", t.id); } catch (_) {}
+    try {
+      localStorage.setItem("bf-theme", t.id);
+      const s0 = sections[0]; // color de la portada: lo usa la entrada en la próxima visita
+      if (t.original || !s0) localStorage.removeItem("bf-tono");
+      else localStorage.setItem("bf-tono", JSON.stringify({ "--bg": rgbStr(s0.bg), "--fg": rgbStr(s0.fg), "--acc": rgbStr(s0.acc) }));
+    } catch (_) {}
 
     // Interfaz: nombre, punto del menú, tarjeta activa
     $$("[data-theme-name]").forEach(el => el.textContent = t.name);
@@ -1711,6 +1764,7 @@ void main(){
     // Abrir / cerrar (con el botón Atrás del móvil)
     let fromHistory = false;
     function openHub(push) {
+      cargarBook();
       if (!dlg.open) dlg.showModal();
       root.classList.add("is-locked"); adoptOverlays();
       showTab(hub.tab || "colores"); dlg.scrollTop = 0;
@@ -1723,7 +1777,6 @@ void main(){
     dlg.addEventListener("close", () => {
       root.classList.remove("is-locked"); adoptOverlays(); musicStop();
       root.dataset.cur = (fineHover && hub.cur) || "original";
-      if (storeShow) storeShow(storeCurrent);
       if (!fromHistory && history.state && history.state.bfHub) history.back();
       fromHistory = false;
     });
@@ -1732,62 +1785,6 @@ void main(){
       else if (dlg.open) { fromHistory = true; dlg.close(); }
     });
     if (location.hash === "#recursos") { history.replaceState(null, "", location.pathname + location.search); openHub(true); }
-  }
-
-  /* =============================================================
-     12b. JUGAR DENTRO DE LA WEB — los juegos se abren aquí mismo
-     ============================================================= */
-  function initPlayer() {
-    const dlg = $("[data-player]"), title = $("[data-player-title]");
-    if (!dlg || typeof dlg.showModal !== "function") return;
-    let fromHistory = false, currentId = null, frame = $("[data-player-frame]");
-    if (frame) frame.remove(); // se crea nuevo en cada partida (así no ensucia el botón Atrás)
-    function openGame(id, push) {
-      const w = (data.works || []).find(x => x.id === id && x.url);
-      if (!w) return;
-      if (title) title.textContent = w.title;
-      const src = w.url + (w.url.includes("?") ? "&" : "?") + "lang=" + LANG + "&embed=1";
-      if (currentId !== id || !frame || !frame.isConnected) {
-        if (frame) frame.remove();
-        frame = document.createElement("iframe");
-        frame.className = "player-frame"; frame.title = w.title; frame.setAttribute("allow", "autoplay; fullscreen; vibrate");
-        frame.src = src; dlg.appendChild(frame);
-      }
-      currentId = id;
-      if (!dlg.open) dlg.showModal();
-      root.classList.add("is-locked"); adoptOverlays();
-      setTimeout(() => { try { frame.focus(); } catch (_) {} }, 300);
-      if (push) history.pushState({ bfGame: id }, "", "#jugar-" + id);
-    }
-    function closeGame() { if (dlg.open) dlg.close(); }
-    dlg.addEventListener("close", () => {
-      if (frame) { frame.remove(); frame = null; } currentId = null; // para el juego y su música
-      if (!document.querySelector("dialog[open]")) root.classList.remove("is-locked");
-      adoptOverlays();
-      if (!fromHistory && history.state && history.state.bfGame) history.back();
-      fromHistory = false;
-    });
-    $("[data-player-close]").addEventListener("click", closeGame);
-    const fs = $("[data-player-fs]");
-    if (fs) {
-      if (!document.fullscreenEnabled) fs.hidden = true;
-      fs.addEventListener("click", () => { try { if (document.fullscreenElement) document.exitFullscreen(); else dlg.requestFullscreen(); } catch (_) {} });
-    }
-    // Cualquier botón "Jugar" abre el juego aquí, sin salir de la web
-    document.addEventListener("click", (e) => {
-      const a = e.target.closest("[data-play]");
-      if (!a || !a.dataset.play) return;
-      e.preventDefault(); openGame(a.dataset.play, true);
-    });
-    // El juego pide cerrarse (su botón Volver)
-    addEventListener("message", (e) => { if (e.origin === location.origin && e.data === "bf-close-game") closeGame(); });
-    addEventListener("popstate", () => {
-      const m = location.hash.match(/^#jugar-(.+)$/);
-      if (m) openGame(decodeURIComponent(m[1]), false);
-      else if (dlg.open) { fromHistory = true; dlg.close(); }
-    });
-    const m = location.hash.match(/^#jugar-(.+)$/);
-    if (m) { history.replaceState(null, "", location.pathname + location.search + "#obra"); openGame(decodeURIComponent(m[1]), true); }
   }
 
   /* =============================================================
@@ -1832,7 +1829,6 @@ void main(){
     // Partes que pinta el código
     const grid = $("[data-works]"); if (grid && grid.querySelector(".card")) { grid.innerHTML = ""; mountWorks(); setFilter(lastFilter, true); }
     renderPacks();
-    if (storeShow) storeShow(storeCurrent);
     if (window.__bfHubRefresh) window.__bfHubRefresh();
     const th = THEMES[themeIdx]; $$("[data-theme-name]").forEach(el => el.textContent = th ? th.name : "Taller");
     syncSoundChip();
@@ -1903,25 +1899,20 @@ void main(){
   /* =============================================================
      BOOT
      ============================================================= */
-  function boot() {
-    safe(mountWorks, "mountWorks");
-    safe(initTone, "initTone");
-    safe(initThemes, "initThemes");
-    safe(initField, "initField");
-    safe(initFlex, "initFlex");
-    safe(initCursor, "initCursor");
-    safe(initMagnetic, "initMagnetic");
-    safe(initNav, "initNav");
-    safe(initRail, "initRail");
-    safe(initReveals, "initReveals");
-    safe(initWorks, "initWorks");
-    safe(initStore, "initStore");
-    safe(initSoundToggle, "initSoundToggle");
-    safe(initOrder, "initOrder");
-    safe(initPacks, "initPacks");
-    safe(initHub, "initHub");
-    safe(initPlayer, "initPlayer");
-    safe(initLang, "initLang");
+  const PASOS = { mountWorks, initTone, initThemes, colores: () => tone.poner && tone.poner(),
+    // El fondo WebGL aparece con su fundido al acabar la entrada: compilarlo antes daría un tirón
+    initField: () => window.__bfEntrada ? addEventListener("bf-entrada-fin", () => setTimeout(() => safe(initField, "initField"), 200), { once: true }) : initField(),
+    initFlex, initCursor, initMagnetic, initNav,
+    initAncla, initRail, initReveals, initWorks, initSoundToggle, initOrder, initPacks, initHub, initLang };
+  async function boot() {
+    // Con la entrada en pantalla, se deja un respiro entre paso y paso para no congelarla
+    const respiro = () => window.__bfEntrada && new Promise(ok => { const c = new MessageChannel(); requestAnimationFrame(() => { c.port1.onmessage = ok; c.port2.postMessage(0); }); });
+    if (window.__bfEntrada) await respiro();
+    let ultimoRespiro = performance.now();
+    for (const n in PASOS) {
+      safe(PASOS[n], n);
+      if (window.__bfEntrada && performance.now() - ultimoRespiro > 10) { await respiro(); ultimoRespiro = performance.now(); }
+    }
     requestAnimationFrame(loop);
     root.classList.add("is-ready");
   }
@@ -1930,61 +1921,11 @@ void main(){
   else boot();
 })();
 
-/* ---------- Cifras que cuentan al aparecer (portada) ---------- */
-(function () {
-  "use strict";
-  const els = document.querySelectorAll("[data-count-to]");
-  if (!els.length || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    io.unobserve(e.target);
-    const el = e.target, to = +el.dataset.countTo, t0 = performance.now(), dur = 1100;
-    const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-    el.textContent = "0"; requestAnimationFrame(step); setTimeout(() => { el.textContent = to; }, dur + 400);
-  }), { threshold: 0.6 });
-  els.forEach((el) => io.observe(el));
-})();
-
-/* ---------- Rediseño: vitrina 3D de trabajos + botón flotante ---------- */
+/* ---------- Botón flotante ---------- */
 (function () {
   "use strict";
   const data = window.__BRAND__ || {}, $ = (q) => document.querySelector(q);
   const lang = () => (document.documentElement.lang || "es").slice(0, 2);
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Vitrina: anillo 3D con las portadas reales (solo CSS 3D, sin librerías)
-  const ring = $("[data-ring]"), show = $("[data-showcase]");
-  const works = (data.works || []).filter((w) => w.image);
-  if (ring && show && works.length) {
-    ring.style.setProperty("--n", works.length);
-    const E = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const PROP = { es: "Propuesta", pt: "Proposta", en: "Proposal" };
-    ring.setAttribute("aria-hidden", "true");
-    ring.innerHTML = works.map((w, i) =>
-      '<button type="button" class="panel" tabindex="-1" style="--i:' + i + '" data-panel="' + E(w.id) + '">' +
-      '<img src="' + E(w.image) + '" alt="" decoding="async"' + (i < 3 ? "" : ' fetchpriority="low"') + '><span>' + E(w.title) +
-      (w.status !== "entregado" ? ' <em data-prop>' + E(PROP[lang()] || PROP.es) + "</em>" : "") + "</span></button>").join("");
-    new MutationObserver(() => ring.querySelectorAll("[data-prop]").forEach((e) => { e.textContent = PROP[lang()] || PROP.es; })).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-    // En táctil: tocar fuera de una web pausa / reanuda el giro
-    show.addEventListener("click", (e) => { if (!e.target.closest("[data-panel]")) show.classList.toggle("is-held"); });
-    ring.addEventListener("click", (e) => {
-      const p = e.target.closest("[data-panel]"); if (!p) return;
-      const card = document.querySelector('.card[data-id="' + p.dataset.panel + '"]');
-      if (card) card.click();
-    });
-    if (!reduce && matchMedia("(hover: hover)").matches) {
-      show.addEventListener("pointerleave", () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(loop); });
-      let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-      const loop = () => {
-        cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
-        show.style.setProperty("--tx", cx.toFixed(3)); show.style.setProperty("--ty", cy.toFixed(3));
-        raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loop) : 0;
-      };
-      show.addEventListener("pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; if (!raf) raf = requestAnimationFrame(loop); }, { passive: true });
-    }
-    // Pausa el giro cuando no se ve (ahorra batería)
-    if ("IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((e) => show.classList.toggle("is-paused", !e.isIntersecting))).observe(show);
-  }
 
   // Botón flotante de presupuesto por WhatsApp (aparece al pasar la portada)
   const fl = $("[data-wa-float]"), hero = $(".hero"), contact = $("#contacto");
@@ -2044,7 +1985,7 @@ void main(){
 
   function frame() {
     raf = 0;
-    const list = cards();
+    const en3d = belt.classList.contains("is-3d"), list = en3d ? [] : cards();
     let speed = 0, progress = 0;
     if (pin) {
       const top = -belt.getBoundingClientRect().top;
@@ -2055,7 +1996,7 @@ void main(){
       grid.style.setProperty("--x", cur.toFixed(1) + "px");
       speed = (target - cur) * 0.06 + (cur - prev) * 0.02;
       progress = dist ? -cur / dist : 0;
-      rails.forEach((r) => r.style.setProperty("--rail-x", (cur * 1.4).toFixed(1) + "px"));
+      if (!en3d) rails.forEach((r) => r.style.setProperty("--rail-x", (cur * 1.4).toFixed(1) + "px"));
     } else {
       const left = grid.scrollLeft;
       vel += ((left - lastLeft) - vel) * 0.35; lastLeft = left;
@@ -2063,11 +2004,13 @@ void main(){
       speed = -vel * 0.12;
       const max = grid.scrollWidth - grid.clientWidth;
       progress = max > 0 ? left / max : 0;
-      rails.forEach((r) => r.style.setProperty("--rail-x", (-left * 1.4).toFixed(1) + "px"));
+      if (!en3d) rails.forEach((r) => r.style.setProperty("--rail-x", (-left * 1.4).toFixed(1) + "px"));
     }
     const skew = clamp(speed, -9, 9);
-    grid.style.setProperty("--skew", skew.toFixed(2));
-    grid.style.setProperty("--squash", Math.min(Math.abs(skew) * 0.006, 0.05).toFixed(3));
+    if (!en3d) {
+      grid.style.setProperty("--skew", skew.toFixed(2));
+      grid.style.setProperty("--squash", Math.min(Math.abs(skew) * 0.006, 0.05).toFixed(3));
+    }
     // Cada web reacciona según su distancia al centro de la pantalla
     const mid = innerWidth / 2; let best = 0, bestD = Infinity;
     list.forEach((c, i) => {
@@ -2076,14 +2019,15 @@ void main(){
       c.style.setProperty("--far", clamp(Math.abs(d) * 1.4 - 0.35, 0, 1).toFixed(3));
       if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
     });
-    if (nEl && !belt.classList.contains("is-3d")) nEl.textContent = String(best + 1).padStart(2, "0");
+    if (nEl && !en3d) nEl.textContent = String(best + 1).padStart(2, "0");
     if (bar) bar.style.setProperty("--p", progress.toFixed(3));
     const moving = pin ? Math.abs(target - cur) > 0.1 : Math.abs(vel) > 0.05;
     if (moving && visible) kick();
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function kick() { if (!raf && !window.__bfEntrada) raf = requestAnimationFrame(frame); }
+  addEventListener("bf-entrada-fin", () => setTimeout(() => measure(), 400), { once: true });
 
-  addEventListener("scroll", kick, { passive: true });
+  addEventListener("scroll", () => { if (visible) kick(); }, { passive: true });
   grid.addEventListener("scroll", kick, { passive: true });
   addEventListener("resize", measure);
   wide.addEventListener("change", measure);

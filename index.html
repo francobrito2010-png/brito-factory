@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
@@ -6,6 +6,9 @@
   <title>Brito Factory — Franco Brito · Diseño web en Lisboa</title>
   <meta name="description" content="Webs para bares, restaurantes, tiendas y negocios locales en Lisboa. Mira trabajos reales y pide una muestra gratis de tu web antes de pagar.">
   <meta name="theme-color" content="#0F0F0E">
+  <meta name="color-scheme" content="dark"><!-- sin destello blanco antes de cargar; styles.css lo devuelve a lo normal -->
+  <script>/* paleta guardada, antes del primer dibujo */
+  try { const c = JSON.parse(localStorage.getItem("bf-tono")); if (c) for (const k in c) document.documentElement.style.setProperty(k, c[k]); } catch (_) {}</script>
   <link rel="canonical" href="https://francobrito2010-png.github.io/brito-factory/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Brito Factory">
@@ -27,22 +30,360 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 
-  <link rel="stylesheet" href="styles.css?v=20261215e">
+  <link rel="stylesheet" href="styles.css?v=20261215h">
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Franco Brito","jobTitle":"Diseñador web para negocios locales","address":{"@type":"PostalAddress","addressLocality":"Lisboa","addressCountry":"PT"},"url":"https://francobrito2010-png.github.io/brito-factory/","brand":{"@type":"Brand","name":"Brito Factory"}}
   </script>
 
-  <script defer src="lib/manifest.js?v=20261215e"></script>
-  <script defer src="lib/i18n.js?v=20261215e"></script>
-  <script defer src="lib/works-i18n.js?v=20261215e"></script>
-  <script defer src="lib/casos.js?v=20261215e"></script>
-  <script defer src="lib/flipbook.js?v=20261215e"></script>
-  <script defer src="main.js?v=20261215e"></script>
-  <script defer src="lib/bike-mano/bf-mano.js?v=20261215e"></script>
-  <script type="module" src="lib/carrusel3d.js?v=20261215e"></script>
+  <script defer src="lib/manifest.js?v=20261215h"></script>
+  <script defer src="lib/i18n.js?v=20261215h"></script>
+  <script defer src="lib/works-i18n.js?v=20261215h"></script>
+  <script defer src="lib/casos.js?v=20261215h"></script>
+  <script defer src="lib/flipbook.js?v=20261215h"></script>
+  <script defer src="main.js?v=20261215h"></script>
+  <script defer src="lib/bike-mano/bf-mano.js?v=20261215h"></script>
+  <script type="module" src="lib/carrusel3d.js?v=20261215h"></script>
 </head>
 <body>
+<!-- BF entrada | inicio -->
+<script>
+/* Brito Factory · entrada «Órbita» · 2.0
+   Los trazos se dibujan en un hilo aparte (worker) y el vuelo lo mueve la tarjeta gráfica (WAAPI):
+   así el movimiento es continuo aunque la web esté arrancando por debajo. Para quitarla, borra el bloque. */
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const query = new URLSearchParams(location.search);
+  const anchor = !!location.hash && location.hash !== '#top';
+  const key = 'bf-intro-v1';
+  const read = (storage, id) => {
+    try { return window[storage].getItem(id); } catch { return null; }
+  };
+  if (!document.body || motion.matches || document.hidden || !document.body.animate ||
+      document.getElementById('bf-intro') || read('sessionStorage', key) ||
+      performance.getEntriesByType?.('navigation')[0]?.type === 'back_forward') return;
+
+  // La carga del carrusel es independiente. Aquí solo se elige el coste de la entrada.
+  const slow = Number(read('localStorage', 'bf-3d-movil-no')) || 0;
+  const light = anchor || query.get('3d') === 'no' || navigator.connection?.saveData ||
+    (navigator.hardwareConcurrency || 8) < 4 || (navigator.deviceMemory || 8) < 4 ||
+    (Date.now() - slow < 30 * 864e5);
+  const size = Math.round(Math.min(innerWidth * .374, innerHeight * .258, 282) * (light ? .78 : 1));
+  if (size < 54) return;
+
+  /* Ritmo, en milisegundos. «gesto» es lo mínimo hasta despegar; si la web aún no está lista,
+     la luz sigue girando en el círculo hasta «tope», sin pararse. */
+  const R = light ? { letras: 0, gesto: 300, vuelo: 460, tope: 800 } : { letras: 90, gesto: 780, vuelo: 640, tope: 950 };
+
+  const css = document.createElement('style');
+  css.textContent = `
+#bf-intro{--gold:var(--acc,#c49a5a);--paper:var(--fg,#ece7dd);--coal:var(--bg,#0f0f0e);
+position:fixed;inset:0;isolation:isolate;z-index:2147483645;overflow:hidden;pointer-events:auto;touch-action:pan-y pinch-zoom;
+user-select:none;-webkit-user-select:none;line-height:1;color:var(--paper);font-family:var(--sans,Arial,sans-serif);
+animation:bf-release 0s 3.4s forwards}
+@keyframes bf-release{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#bf-intro{display:none!important}}
+#bf-intro *{box-sizing:border-box;pointer-events:none}
+#bf-intro .bfi-back{position:absolute;inset:0;will-change:opacity;background-color:var(--coal);
+background-image:radial-gradient(ellipse 52% 64% at 50% 44%,color-mix(in srgb,var(--gold) 9%,transparent),transparent 82%),
+radial-gradient(ellipse 80% 101% at 50% 30%,transparent 23%,rgba(0,0,0,.32) 95%)}
+#bf-intro .bfi-x,#bf-intro .bfi-y{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
+#bf-intro .bfi-y{left:0;top:0}
+#bf-intro .bfi-mark,#bf-intro .bfi-caption{position:absolute;left:0;top:0;width:1em;height:1em;margin:-.5em 0 0 -.5em;
+transform-origin:center;will-change:transform,opacity}
+#bf-intro .bfi-caption{left:50%;top:50%}
+#bf-intro canvas{position:absolute;inset:-55%;width:210%;height:210%;max-width:none;display:block}
+#bf-intro .bfi-bf{position:absolute;inset:0;display:grid;place-items:center}
+#bf-intro .bfi-bf span{display:flex;align-items:center;font-size:.368em;letter-spacing:.028em;
+font-weight:620;font-variation-settings:"wdth" 120;line-height:1;transform:translate(.012em,-.004em)}
+#bf-intro .bfi-bf i{display:block;font:inherit;font-variation-settings:inherit;font-style:normal;opacity:0;will-change:transform,opacity}
+#bf-intro .bfi-sello{position:absolute;left:0;top:0;translate:-50% -50%;opacity:0;will-change:transform,opacity}
+#bf-intro .bfi-caption{text-align:center;white-space:nowrap;display:flex;flex-direction:column;align-items:center;
+justify-content:flex-start;padding-top:1.215em}
+#bf-intro .bfi-name{font-size:.093em;text-indent:.265em;opacity:0;will-change:transform,opacity;
+letter-spacing:.265em;font-weight:650;font-variation-settings:"wdth" 112;text-transform:uppercase;line-height:1.35}
+#bf-intro .bfi-city{color:var(--gold);font:italic 400 .137em/1.14 var(--serif,Georgia,serif);letter-spacing:-.02em;
+display:flex;align-items:center;gap:.52em;margin-top:.18em;opacity:0;will-change:transform,opacity}
+#bf-intro .bfi-city:before,#bf-intro .bfi-city:after{content:"";height:1px;width:1em;background:currentColor;opacity:.5}
+#bf-intro.bfi-lite .bfi-aro{position:absolute;inset:0;border:1px solid var(--gold);border-radius:50%}
+#bf-intro.bfi-lite .bfi-city{display:none}
+html.bfi-open .nav-logo .mono-mark{opacity:0;animation:bf-bar-safe 0s 3.4s forwards}
+@keyframes bf-bar-safe{to{opacity:1}}
+html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hidden;contain-intrinsic-size:auto 1px}
+`;
+  const intro = document.createElement('div');
+  intro.id = 'bf-intro';
+  intro.setAttribute('aria-hidden', 'true');
+  if (light) intro.classList.add('bfi-lite');
+  intro.style.fontSize = size + 'px';
+  intro.innerHTML = '<div class="bfi-back"></div>' +
+    '<div class="bfi-x"><div class="bfi-y"><div class="bfi-mark">' + (light ? '<div class="bfi-aro"></div>' : '<canvas></canvas>') +
+    '<div class="bfi-bf"><span><i>B</i><i>F</i></span></div></div><span class="mono-mark bfi-sello">BF</span></div></div>' +
+    '<div class="bfi-caption"><div class="bfi-name">Brito Factory</div><div class="bfi-city">Lisboa</div></div>';
+  const $ = q => intro.querySelector(q);
+  const back = $('.bfi-back'), ejeX = $('.bfi-x'), ejeY = $('.bfi-y'), mark = $('.bfi-mark'), sello = $('.bfi-sello'),
+    caption = $('.bfi-caption'), name = $('.bfi-name'), city = $('.bfi-city'), canvas = $('canvas'), [B, F] = intro.querySelectorAll('.bfi-bf i');
+  const alto = -size * (light ? .135 : .205); // el sello nace un poco por encima del centro
+  const reloj = () => performance.timeOrigin + performance.now();
+  const OUT = 'cubic-bezier(.16,1,.3,1)';
+  const anima = (el, frames, duration, delay = 0, easing = 'linear') => el.animate(frames, { duration, delay, easing, fill: 'both' });
+
+  /* ---------- Trazos. Esta función viaja tal cual al worker: no puede usar nada de fuera ---------- */
+  function pintor(pen, ancho, gold, paper) {
+    const clamp = n => Math.max(0, Math.min(1, n));
+    const ease = n => (n = clamp(n), n * n * (3 - 2 * n));
+    const out = n => 1 - Math.pow(1 - clamp(n), 3);
+    const TAU = Math.PI * 2, c = pen;
+    c.setTransform(ancho / 420, 0, 0, ancho / 420, ancho / 2, ancho / 2);
+    const accent = c.createLinearGradient(-115, -95, 94, 105);
+    [[0, gold], [.24, paper], [.48, gold], [.67, gold], [.89, paper], [1, gold]].forEach(s => accent.addColorStop(...s));
+    // Haz de aros en perspectiva. Al alinearse, queda la circunferencia de BF. x = avance del vuelo (0–1)
+    return (t, x) => {
+      const exit = ease(x * 1.5), entra = ease(t / .16);
+      c.clearRect(-211, -211, 422, 422);
+      const settle = ease((t - .16) / .78), remaining = 1 - settle;
+      const spin = -1.24 + out(t / .98) * 1.52;
+      const bloom = ease(t / .34) * (1 - ease((t - .48) / .54));
+      const count = 21;
+      c.lineCap = 'round';
+      if (remaining > .005) {
+        c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = accent;
+        for (let j = 0; j < count; j++) {
+          const u = j / (count - 1), f = u - .5, angle = spin + f * 1.28 * remaining;
+          const ry = 99 + (64 * f + 14) * remaining;
+          const rx = 99 * (1 - remaining * (.53 + .25 * Math.cos(u * 3.1 + t * 4)));
+          c.beginPath();
+          c.ellipse(62 * f * remaining * Math.sin(t * 4 + .5), -29 * f * remaining, rx, ry, angle, 0, TAU);
+          c.lineWidth = (j === 0 || j === count - 1 ? 1.2 : .76);
+          c.globalAlpha = entra * (.16 + .46 * (.5 + .5 * Math.cos(u * 5.3 + t * 6))) * (1 - ease((settle - .46) / .54)) * (1 - exit);
+          c.stroke();
+        }
+        c.globalCompositeOperation = 'source-over';
+      }
+      // La luz entra rápida y se queda girando a paso constante: no hay momento en que se pare
+      const a = TAU * (.05 + .822 * out(t / 1.02) + .16 * (t - 1)), r = 99;
+      const len = TAU * ease((t + .1) / 1.02);
+      c.lineWidth = 1.36; c.strokeStyle = accent; c.globalAlpha = .92 * entra;
+      c.beginPath(); c.arc(0, 0, r, a - len, a); c.stroke();
+      if (exit < 1) {
+        const px = r * Math.cos(a), py = r * Math.sin(a);
+        const glow = c.createRadialGradient(px, py, 0, px, py, 34);
+        glow.addColorStop(0, paper); glow.addColorStop(.08, gold); glow.addColorStop(1, 'transparent');
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = entra * (.42 + .22 * bloom) * (1 - exit);
+        c.fillStyle = glow; c.fillRect(px - 34, py - 34, 68, 68);
+        c.globalAlpha = entra * (1 - exit); c.fillStyle = paper;
+        c.beginPath(); c.arc(px, py, 2.35, 0, TAU); c.fill();
+        c.globalCompositeOperation = 'source-over';
+      }
+      c.globalAlpha = 1;
+    };
+  }
+  /* Bucle de dibujo, también compartido. Si el primer fotograma llega tarde, los trazos nacen igualmente
+     desde cero y recuperan ese retraso poco a poco, sin saltos */
+  function bucle(ctx, ancho, inicio, gold, paper, quien) {
+    const dibuja = pintor(ctx, ancho, gold, paper);
+    let w0 = 0; quien.vivo = true;
+    const paso = () => {
+      if (!quien.vivo) return;
+      const w = performance.timeOrigin + performance.now();
+      if (w >= inicio) {
+        w0 = w0 || w;
+        const s = (w - w0) / 1000, q = Math.min(1, s / .9);
+        dibuja(s + (w0 - inicio) / 1000 * q * q * (3 - 2 * q), quien.vuelo ? (w - quien.vuelo[0]) / quien.vuelo[1] : 0); }
+      requestAnimationFrame(paso);
+    };
+    paso();
+  }
+
+  let ended = false, saliendo = false, timer, tope, hilo = null, local = null, espera = false, lista = false, despegue = 0;
+  // El hilo se enciende con el telón puesto; si el navegador no puede, dibuja la propia página
+  function enciende() {
+    if (!canvas || !window.Worker || !window.OffscreenCanvas || !canvas.transferControlToOffscreen) return;
+    try {
+      const url = URL.createObjectURL(new Blob([pintor.toString() + '\n' + bucle.toString() +
+        '\nconst yo={};onmessage=e=>{const d=e.data;if(d.lienzo){yo.pen=d.lienzo.getContext("2d");yo.pen.clearRect(0,0,9,9)}else if(d.inicio)bucle(yo.pen,d.ancho,d.inicio,d.gold,d.paper,yo);else yo.vuelo=d.vuelo};' +
+        'new OffscreenCanvas(9,9).getContext("2d").fillRect(0,0,9,9);postMessage(1)'], { type: 'text/javascript' }));
+      const w = new Worker(url);
+      espera = true;
+      w.onmessage = () => { espera = false; if (ended) w.terminate(); else hilo = w; };
+      w.onerror = () => { espera = false; };
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch { espera = false; }
+  }
+  // Se engancha el lienzo a la pantalla antes de empezar: si no, los primeros trazos no se verían
+  let montado = false;
+  const ancho = Math.min(960, Math.round(size * 2.1 * Math.min(devicePixelRatio || 1, 2.4)));
+  function monta() {
+    montado = true; canvas.width = canvas.height = ancho;
+    const lienzo = canvas.transferControlToOffscreen();
+    hilo.postMessage({ lienzo }, [lienzo]);
+  }
+  function trazos() {
+    if (!canvas) return;
+    const st = getComputedStyle(root);
+    const gold = st.getPropertyValue('--acc').trim() || '#c49a5a', paper = st.getPropertyValue('--fg').trim() || '#ece7dd';
+    if (montado) return hilo.postMessage({ ancho, inicio, gold, paper });
+    canvas.width = canvas.height = ancho;
+    const pen = canvas.getContext?.('2d');
+    if (pen) bucle(pen, ancho, inicio, gold, paper, local = {});
+  }
+
+  /* ---------- Fin: se quita todo en el mismo instante en que aparece el logo de verdad ---------- */
+  // Mientras dura, el navegador solo coloca la portada. Lo de abajo se suelta sección a sección, sin atasco
+  function suelta() {
+    if (!root.classList.contains('bfi-open')) return;
+    const resto = [...document.querySelectorAll('main>:not(.hero,.marquee)')];
+    for (const el of resto) { el.style.contentVisibility = el.style.visibility = 'hidden'; el.style.containIntrinsicSize = 'auto 100vh'; }
+    root.classList.remove('bfi-open');
+    const libre = el => { el.style.contentVisibility = el.style.visibility = el.style.containIntrinsicSize = ''; };
+    const todo = () => { resto.splice(0).forEach(libre); removeEventListener('click', todo, true); };
+    const paso = () => {
+      if (!resto.length) return todo();
+      libre(resto.shift());
+      requestAnimationFrame(() => setTimeout(paso, 0));
+    };
+    addEventListener('click', todo, true); // si pulsa un botón que salta a otra sección, todo listo ya
+    requestAnimationFrame(paso);
+  }
+  const events = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin', 'pagehide', 'orientationchange', 'hashchange'];
+  function fin() {
+    if (ended) return;
+    ended = true;
+    clearTimeout(timer); clearTimeout(tope);
+    hilo?.terminate(); if (local) local.vivo = false;
+    suelta();
+    intro.remove(); css.remove();
+    for (const ev of events) window.removeEventListener(ev, close, true);
+    document.removeEventListener('visibilitychange', close);
+    motion.removeEventListener?.('change', close);
+    readyObserver.disconnect();
+    window.__bfEntrada = false;
+    window.dispatchEvent(new Event('bf-entrada-fin')); // aquí siguen las animaciones de la web y la mano 3D
+  }
+  // El visitante la salta: se desvanece en un suspiro, sin corte
+  function close(event) {
+    if (ended || saliendo) return;
+    saliendo = true;
+    // El clic del mismo toque no debe llegar al botón que hay debajo; el siguiente gesto queda libre.
+    if (/^(pointerdown|touchstart)$/.test(event?.type) && event.target === intro) {
+      const releaseTap = () => {
+        window.removeEventListener('click', absorb, true);
+        window.removeEventListener('pointerdown', releaseTap, true);
+        window.removeEventListener('touchstart', releaseTouch, true);
+      };
+      const touchOnly = event.type === 'touchstart';
+      const releaseTouch = () => { if (touchOnly) releaseTap(); };
+      const absorb = e => {
+        if (e.detail > 0 || e.pointerType) { e.preventDefault(); e.stopImmediatePropagation(); }
+        releaseTap();
+      };
+      window.addEventListener('click', absorb, true);
+      window.addEventListener('pointerdown', releaseTap, true);
+      if (touchOnly) window.addEventListener('touchstart', releaseTouch, true);
+      setTimeout(releaseTap, 750);
+    }
+    intro.style.pointerEvents = 'none';
+    suelta();
+    if (document.hidden || event?.type === 'pagehide') return fin();
+    intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = fin;
+    setTimeout(fin, 320);
+  }
+
+  /* ---------- Vuelo hasta el logo del menú ---------- */
+  // Curva propia: sale despacio, coge velocidad y frena mucho al posarse. 40 puntos que mueve la tarjeta gráfica
+  const curva = (p, a, b) => 1 - Math.pow(1 - Math.pow(p, a), b);
+  const puntos = f => Array.from({ length: 41 }, (_, i) => f(i / 40));
+  function vuela() {
+    if (ended || saliendo || despegue) return;
+    const V = R.vuelo, falta = Math.max(0, inicioLetras + R.gesto - R.letras - reloj());
+    despegue = reloj() + falta;
+    clearTimeout(tope);
+    const el = anchor ? null : document.querySelector('.nav-logo .mono-mark'), r = el?.getBoundingClientRect();
+    const hay = r && r.width && r.top >= 0 && r.bottom <= innerHeight;
+    const aviso = { vuelo: [despegue, V] };
+    hilo?.postMessage(aviso); if (local) local.vuelo = aviso.vuelo;
+    anima(caption, [{ opacity: 1, transform: 'translateY(' + alto + 'px)' }, { opacity: 0, transform: 'translateY(' + (alto + size * .07) + 'px)' }], V * .28, falta, 'ease-in-out');
+    let ultimo;
+    if (hay) {
+      const dx = r.left + r.width / 2 - innerWidth / 2, dy = r.top + r.height / 2 - innerHeight / 2, k = r.width / size;
+      const escala = p => 1 + (k - 1) * curva(p, 1.7, 3);
+      anima(ejeX, puntos(p => ({ transform: 'translateX(' + dx * curva(p, 1.5, 3.8) + 'px)' })), V, falta);
+      ultimo = anima(ejeY, puntos(p => ({ transform: 'translateY(' + (alto + (dy - alto) * curva(p, 1.9, 3)) + 'px)' })), V, falta);
+      anima(mark, puntos(p => ({ transform: 'scale(' + escala(p) + ')' })), V, falta);
+      // El último tramo lo hace una copia exacta del logo del menú: al posarse no cambia ni un píxel
+      anima(sello, puntos(p => ({ transform: 'scale(' + escala(Math.max(p, .5)) / k + ')' })), V, falta);
+      anima(sello, [{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1, offset: .74 }, { opacity: 1 }], V, falta);
+      anima(mark, [{ opacity: 1 }, { opacity: 1, offset: .66 }, { opacity: 0, offset: .86 }, { opacity: 0 }], V, falta);
+    } else {
+      anima(mark, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.05)' }], V * .6, falta, 'ease-in-out');
+      ultimo = anima(ejeY, [{ transform: 'translateY(' + alto + 'px)' }, { transform: 'translateY(' + alto + 'px)' }], V, falta);
+    }
+    anima(back, [{ opacity: 1 }, { opacity: 0 }], V * .66, falta + V * (hay ? .2 : .05), 'cubic-bezier(.45,0,.4,1)');
+    // La portada sube unos píxeles mientras se descubre
+    if (!anchor) document.querySelectorAll('.hero-copy > *').forEach((x, i) => x.animate(
+      [{ transform: 'translateY(26px)' }, { transform: 'none' }], { duration: 900, delay: falta + V * .24 + i * 60, easing: OUT, fill: 'backwards' }));
+    setTimeout(() => { intro.style.pointerEvents = 'none'; }, falta + V * .85);
+    ultimo.onfinish = () => { if (!saliendo) fin(); };
+    clearTimeout(timer); timer = setTimeout(fin, falta + V + 700);
+  }
+  const readyObserver = new MutationObserver(() => { if (root.classList.contains('is-ready')) ready(); });
+  function ready() { if (lista) return; lista = true; readyObserver.disconnect(); if (inicioLetras) vuela(); }
+
+  /* ---------- Letras: esperan a la tipografía de la marca (máximo 0,35 s) para no cambiar a mitad ---------- */
+  let inicioLetras = 0;
+  function letras() {
+    if (ended || saliendo || inicioLetras) return;
+    const d = Math.max(0, inicio + R.letras - reloj());
+    inicioLetras = reloj() + d;
+    if (light) { for (const el of [B, F, name]) anima(el, [{ opacity: 0 }, { opacity: 1 }], 200, d, 'ease-out'); }
+    else {
+      anima(B, [{ opacity: 0, transform: 'translateY(.42em)' }, { opacity: 1, transform: 'none' }], 620, d, OUT);
+      anima(F, [{ opacity: 0, transform: 'translateY(-.42em)' }, { opacity: 1, transform: 'none' }], 620, d + 70, OUT);
+      anima(name, [{ opacity: 0, transform: 'translateY(.7em)' }, { opacity: 1, transform: 'none' }], 620, d + 150, OUT);
+      anima(city, [{ opacity: 0, transform: 'translateY(.4em)' }, { opacity: 1, transform: 'none' }], 620, d + 270, OUT);
+    }
+    if (lista) vuela();
+  }
+
+  let inicio = 0;
+  try {
+    window.__bfEntrada = true; // main.js arranca a trocitos y deja quietas sus animaciones mientras tanto
+    document.head.append(css);
+    document.body.prepend(intro);
+    if (!anchor) root.classList.add('bfi-open');
+    ejeY.style.transform = caption.style.transform = 'translateY(' + alto + 'px)';
+    timer = setTimeout(fin, 3300);
+    /* El telón ya está puesto. Los trazos arrancan cuando el navegador encadena dos fotogramas seguidos,
+       es decir, cuando acaba de colocar la portada, y el hilo está encendido (máximo 0,7 s) */
+    enciende();
+    const puesto = reloj(); let antes = 0, seguidos = 0;
+    const arranca = () => {
+      if (ended || saliendo) return;
+      const w = reloj();
+      seguidos = antes && w - antes < 34 && document.querySelector('.hero-foot') ? seguidos + 1 : 0; antes = w;
+      if (hilo && !montado) { monta(); seguidos = -1; }
+      if ((seguidos < 2 || espera) && w - puesto < 700) return requestAnimationFrame(arranca);
+      inicio = w;
+      trazos();
+      tope = setTimeout(() => { if (!inicioLetras) letras(); vuela(); }, R.tope);
+      const tipos = document.fonts?.load ? Promise.all([document.fonts.load('620 20px Archivo'), document.fonts.load('italic 400 20px "Instrument Serif"')]).catch(() => {}) : 0;
+      Promise.race([tipos, new Promise(ok => setTimeout(ok, 350))]).then(letras);
+    };
+    requestAnimationFrame(arranca);
+    for (const ev of events) window.addEventListener(ev, close, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', close);
+    motion.addEventListener?.('change', close);
+    if (root.classList.contains('is-ready')) ready();
+    else readyObserver.observe(root, { attributeFilter: ['class'] });
+    try { sessionStorage.setItem(key, '1'); } catch {}
+  } catch { fin(); }
+})();
+</script>
+<!-- BF entrada | fin -->
   <a class="skip-link" href="#obra">Saltar al contenido</a>
 
   <!-- Fondo orgánico (WebGL). Si no carga, queda el color plano. -->
@@ -143,9 +484,9 @@
         <p class="mano-ref" data-mano-ref>Ejemplo: Bike Factory, demo propia</p>
       </div>
       <div class="cs-phones" aria-hidden="true">
-        <span class="cs-phone"><img src="assets/img/casos/bikefactory-m1.webp" alt="" loading="lazy" decoding="async"></span>
-        <span class="cs-phone"><img src="assets/img/casos/bikefactory-m2.webp" alt="" loading="lazy" decoding="async"></span>
-        <span class="cs-phone"><img src="assets/img/casos/bikefactory-m3.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="cs-phone"><img data-src="assets/img/casos/bikefactory-m1.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="cs-phone"><img data-src="assets/img/casos/bikefactory-m2.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="cs-phone"><img data-src="assets/img/casos/bikefactory-m3.webp" alt="" loading="lazy" decoding="async"></span>
       </div>
     </div>
 
@@ -413,16 +754,6 @@
     </div>
     <div class="sheet-inner" data-caso>
     </div>
-  </dialog>
-
-  <!-- ============ JUGAR (los juegos se abren dentro de la web) ============ -->
-  <dialog class="player" data-player aria-labelledby="player-title">
-    <div class="player-top">
-      <button class="sheet-back" type="button" data-player-close aria-label="Volver"><span aria-hidden="true">←</span> Volver</button>
-      <span class="player-title" id="player-title" data-player-title></span>
-      <button class="player-fs" type="button" data-player-fs aria-label="Pantalla completa">⤢</button>
-    </div>
-    <iframe class="player-frame" data-player-frame title="Juego" allow="autoplay; fullscreen; vibrate" loading="eager"></iframe>
   </dialog>
 
   <!-- ============ RECURSOS VISUALES (panel completo) ============ -->
