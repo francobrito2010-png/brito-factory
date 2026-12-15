@@ -1,0 +1,66 @@
+/* Brito Factory · secção «Pesquisa com IA». Tudo limitado a #ia; cores e letras vêm de styles.css */
+.ia { overflow: clip; }
+.ia-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ia .sec-title { text-wrap: balance; }
+.ia .eyebrow { margin-bottom: .9rem; }
+.ia-demo { display: grid; gap: 2.5rem; }
+
+/* Conversa, com a esfera por trás */
+.ia-palco { position: relative; isolation: isolate; min-width: 0; padding-top: 130px; }
+.ia-orbe { position: absolute; z-index: -1; left: 50%; top: 118px; width: 150%; max-width: 900px; aspect-ratio: 1.58; transform: translate(-50%, -50%); pointer-events: none; }
+.ia-chat {
+  position: relative; padding: 1.1rem; border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 93%, var(--fg));
+  border: 1px solid color-mix(in srgb, var(--acc) 38%, transparent);
+  box-shadow: 0 30px 70px -34px #000;
+}
+.ia-topo { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.ia-etiqueta { font: 500 .72rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--acc); }
+.ia-repetir { width: 44px; height: 44px; margin-right: -.6rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.ia-repetir[hidden] { display: none; }
+.ia-repetir svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ia-repetir:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.ia-pergunta {
+  width: fit-content; max-width: 92%; margin: .7rem 0 1.4rem auto; padding: .85rem 1.05rem;
+  border-radius: 16px 16px 4px 16px; background: color-mix(in srgb, var(--fg) 12%, transparent);
+  font-size: 1rem; line-height: 1.5; text-wrap: pretty;
+}
+.ia-resposta { position: relative; display: grid; gap: .8rem; font-size: 1rem; line-height: 1.55; color: color-mix(in srgb, var(--fg) 80%, transparent); }
+.ia-resposta p { text-wrap: pretty; }
+.ia-resposta strong { color: var(--fg); font-weight: 650; }
+.ia-pensa { position: absolute; top: .55rem; left: 0; display: flex; gap: 6px; opacity: 0; }
+.ia-pensa i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
+.ia-espera :is(.ia-pergunta, .ia-resposta p) { opacity: 0; }
+
+/* Os dois restaurantes */
+.ia-casos { display: grid; gap: 1.9rem; align-content: end; min-width: 0; }
+.ia-caso { border-top: 1px solid var(--faint); padding-top: 1.1rem; }
+.ia-caso.is-completo { border-top-color: var(--acc); }
+.ia-caso header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; margin-bottom: .6rem; }
+.ia-caso h3 { font-size: 1.45rem; line-height: 1.1; font-weight: 750; text-transform: uppercase; font-variation-settings: "wdth" 72; }
+.ia-caso header p { font-size: .88rem; color: var(--muted); }
+.ia-caso.is-completo header p { color: var(--acc); }
+.ia-caso dl { margin: 0; }
+.ia-caso dl > div { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 1rem; padding: .5rem 0; font-size: .95rem; line-height: 1.4; }
+.ia-caso dl > div + div { border-top: 1px solid var(--hair); }
+.ia-caso dt { color: var(--muted); }
+.ia-caso dd { margin: 0; position: relative; padding-left: 1.6rem; color: var(--muted); }
+.ia-caso.is-completo dd { color: var(--fg); }
+/* Visto (confirmado) ou traço (em falta) */
+.ia-caso dd::before { content: ""; position: absolute; left: 0; top: .66em; width: 11px; height: 1.5px; background: currentColor; }
+.ia-caso.is-completo dd::before { top: .3em; left: 3px; width: 5px; height: 10px; background: none; border: solid var(--acc); border-width: 0 1.8px 1.8px 0; transform: rotate(42deg); }
+.ia-ficcao { font-size: .85rem; color: var(--muted); }
+
+/* Fecho */
+.ia-fecho { display: grid; gap: 1.5rem; justify-items: start; margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+.ia-fecho p { max-width: 58ch; font-size: 1.08rem; line-height: 1.55; text-wrap: pretty; }
+.ia-fecho .btn { height: auto; min-height: 50px; padding-block: .85rem; white-space: normal; line-height: 1.3; text-align: center; text-wrap: balance; }
+
+@media (min-width: 960px) {
+  .ia-demo { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(2.5rem, 5vw, 5.5rem); align-items: end; }
+  .ia-palco { padding-top: 170px; }
+  .ia-orbe { top: 150px; width: 140%; }
+  .ia-chat { padding: 1.3rem 1.7rem 1.7rem; }
+  .ia-fecho { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3rem; }
+}
+@media (hover: hover) { .ia-repetir:hover { color: var(--fg); background: var(--hair); } }

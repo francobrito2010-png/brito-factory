@@ -96,8 +96,8 @@ ul{padding-left:20px;display:grid;gap:6px}
 <script>
 (function () {
   var L = new URLSearchParams(location.search).get("lang");
-  try { L = L || localStorage.getItem("bf-lang"); } catch (e) {}
-  if (["es", "pt", "en"].indexOf(L) < 0) L = "es";
+  try { L = L || localStorage.getItem("bf-idioma"); } catch (e) {}
+  if (["es", "pt", "en"].indexOf(L) < 0) L = "pt";
   function apply(l) {
     document.documentElement.lang = l;
     document.querySelectorAll("[data-l-block]").forEach(function (b) { b.classList.toggle("on", b.dataset.lBlock === l); });

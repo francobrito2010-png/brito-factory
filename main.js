@@ -7,11 +7,10 @@
   "use strict";
 
   const data = window.__BRAND__ || {};
-  // Idioma: el que eligió la persona, o el de su teléfono (es / pt / en)
+  // Idioma: el que eligió la persona; si no ha elegido, portugués
   var LANG = (function () {
-    try { const s = localStorage.getItem("bf-lang"); if (s) return s; } catch (_) {}
-    const n = (navigator.language || "es").slice(0, 2);
-    return ["es", "pt", "en"].includes(n) ? n : "es";
+    try { const s = localStorage.getItem("bf-idioma"); if (["es", "pt", "en"].includes(s)) return s; } catch (_) {}
+    return "pt";
   })();
   var lastFilter = "all";
   const root = document.documentElement;
@@ -1796,15 +1795,15 @@ void main(){
 
   function applyLang(l, silent) {
     const I = window.__I18N__; if (!I) return;
-    LANG = ["es", "pt", "en"].includes(l) ? l : "es";
-    try { localStorage.setItem("bf-lang", LANG); } catch (_) {}
+    LANG = ["es", "pt", "en"].includes(l) ? l : "pt";
+    if (!silent) try { localStorage.setItem("bf-idioma", LANG); } catch (_) {}
     root.lang = LANG;
     const m = I.meta && I.meta[LANG];
     if (m) { document.title = m.title; const d = $('meta[name="description"]'); if (d) d.setAttribute("content", m.desc); }
-    I.dom.forEach(([sel, mode, pt, en]) => {
+    I.dom.forEach(([sel, mode, pt, en, es]) => {
       $$(sel).forEach(el => {
         if (el.__es === undefined) el.__es = mode === "h" ? el.innerHTML : mode === "f" ? ((firstText(el) || {}).textContent || "") : el.textContent;
-        const v = LANG === "pt" ? pt : LANG === "en" ? en : el.__es;
+        const v = LANG === "pt" ? pt : LANG === "en" ? en : es !== undefined ? es : el.__es;
         if (v == null) return;
         if (mode === "h") el.innerHTML = v;
         else if (mode === "f") { const n = firstText(el); if (n) n.textContent = v; }
