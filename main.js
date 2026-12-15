@@ -601,6 +601,34 @@ void main(){
       if (card) openWork(card.dataset.id, true);
     });
 
+    // Ficha del proyecto. Textos e imágenes en lib/casos.js; si una web aún no está ahí,
+    // se usan los de manifest.js, así cualquier trabajo nuevo funciona desde el primer día.
+    function casoHTML(w, kind, playable, visitLabel) {
+      const C = (window.__CASOS__ || {})[w.id], t = C && (C[LANG] || C.es), p = w.post || {};
+      const dir = "assets/img/casos/" + w.id + "-";
+      const wide = (w.gallery || []).map(g => g.src).filter(x => !/movil/.test(x)), tall = (w.gallery || []).map(g => g.src).filter(x => /movil/.test(x));
+      const hero = C ? dir + "1.webp" : w.image;
+      const scenes = C ? t.esc.map((e, i) => ({ src: dir + (i + 2) + ".webp", h: e[0], p: e[1] })) : wide.slice(1, 4).map((src, i) => ({ src, h: (w.did || [])[i] || w.title, p: (p.built || [])[i] || "" }));
+      const phones = C ? [1, 2, 3].map(n => dir + "m" + n + ".webp") : tall;
+      const img = (src, alt, eager) => '<img src="' + esc(src) + '" alt="' + esc(alt) + '" decoding="async"' + (eager ? "" : ' loading="lazy"') + ">";
+      const phone = (src, eager) => '<span class="cs-phone">' + img(src, w.title + " · " + tr("csPhone"), eager) + "</span>";
+      const visit = (big) => w.url ? '<a class="btn btn-solid' + (big || "") + '" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : "") + ">" + esc(visitLabel) + "</a>" : "";
+      const want = '<a class="btn btn-ghost" href="#contacto" data-want="' + esc(w.line) + '">' + esc(tr("want")) + "</a>";
+      const all = data.works, nx = wl(all[(all.findIndex(x => x.id === w.id) + 1) % all.length]);
+      const nxImg = (window.__CASOS__ || {})[nx.id] ? "assets/img/casos/" + nx.id + "-1.webp" : nx.image;
+      return '<header class="cs-head"><div><p class="cs-kicker">' + (w.status === "boceto" && !/^demo|own demo/i.test(w.client || "") ? esc(tr("csProp")) + " · " : "") + esc(w.client || lineName(w.line)) + " · " + esc(w.year) + "</p>" +
+          '<h3 id="sheet-title">' + esc(w.title) + "</h3></div>" +
+          '<div class="cs-lead"><p>' + esc(t ? t.frase : w.summary || "") + '</p><div class="cs-acts">' + visit() + want + "</div></div></header>" +
+        (hero ? '<div class="cs-stage cs-hero"><div class="cs-screen">' + img(hero, w.title, true) + "</div>" + (phones[0] ? phone(phones[0], true) : "") + "</div>" : "") +
+        (t || p.story ? '<section class="cs-why"><h4>' + esc(tr("csStart")) + "</h4><p>" + esc(t ? t.inicio : p.story) + "</p></section>" : "") +
+        scenes.map(s => '<section class="cs-scene"><div class="cs-stage"><div class="cs-screen">' + img(s.src, s.h) + '</div></div><div class="cs-text"><h4>' + esc(s.h) + "</h4><p>" + esc(s.p) + "</p></div></section>").join("") +
+        (phones.length > 1 ? '<section class="cs-mobile cs-stage"><div class="cs-text"><h4>' + esc(tr("csPhone")) + "</h4><p>" + esc(tr("csPhoneT")) + '</p></div><div class="cs-phones">' + phones.map(x => phone(x)).join("") + "</div></section>" : "") +
+        (p.built && p.built.length ? '<details class="cs-all"><summary>' + esc(tr("csAll")) + "</summary><ul>" + p.built.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></details>" : "") +
+        (p.note ? '<p class="cs-note">' + esc(p.note) + "</p>" : "") +
+        '<section class="cs-end"><h4>' + esc(tr("csLike")) + '</h4><div class="cs-acts"><a class="btn btn-solid" href="#contacto" data-want="' + esc(w.line) + '">' + esc(tr("want")) + "</a>" + (w.url ? visit().replace("btn-solid", "btn-ghost") : "") + "</div></section>" +
+        (nx.id !== w.id ? '<button type="button" class="cs-next" data-next="' + esc(nx.id) + '"><span><small>' + esc(tr("csNext")) + "</small><b>" + esc(nx.title) + "</b></span>" + (nxImg ? img(nxImg, "") : "") + "</button>" : "");
+    }
+
     // Página completa del proyecto. "push" = añade un paso al historial
     // para que el botón Atrás del móvil la cierre (y el enlace se pueda compartir).
     let closingFromHistory = false;
@@ -614,35 +642,9 @@ void main(){
       const L1 = { game: "play", app: "openApp", soft: "openSoft", ad: "openAd", web: "visit" }[kind], LS = { game: "playS", app: "openAppS", soft: "openSoftS", ad: "openAdS", web: "visitS" }[kind];
       if (visitTop) { visitTop.hidden = !w.url; if (w.url) visitTop.href = w.url; visitTop.textContent = tr(LS); visitTop.dataset.play = playable ? w.id : ""; }
       const tt = $("[data-sheet-toptitle]"); if (tt) tt.textContent = w.title;
-      const cover = $("[data-sheet-cover]");
-      cover.innerHTML = artHTML(w);
-      const gal = $("[data-sheet-gallery]");
-      if (gal) {
-        const g = w.gallery || [];
-        gal.innerHTML = g.length > 1 ? g.map((im, i) =>
-          '<button type="button" class="thumb' + (i === 0 ? " is-on" : "") + '" data-src="' + esc(im.src) + '" data-alt="' + esc(im.alt || w.title) + '" aria-label="Ver imagen ' + (i + 1) + '">' +
-          '<img src="' + esc(im.src) + '" alt="" loading="lazy" decoding="async"></button>').join("") : "";
-        gal.hidden = g.length < 2;
-      }
-      $("[data-sheet-meta]").textContent = (w.client ? w.client + " · " : "") + lineName(w.line) + " · " + w.year + " · " + tr("status_" + w.status);
-      $("[data-sheet-title]").textContent = w.title;
-      $("[data-sheet-summary]").textContent = w.summary || "";
-      $("[data-sheet-tags]").innerHTML = (w.tags || []).map(t => "<li>" + esc(t) + "</li>").join("");
-      const acts = [];
-      if (w.url) acts.push('<a class="btn btn-solid" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : '') + '>' + esc(tr(L1)) + '</a>');
-      acts.push('<a class="btn btn-ghost" href="#contacto" data-want="' + esc(w.line) + '">' + esc(tr("want")) + '</a>');
-      $("[data-sheet-actions]").innerHTML = acts.join("");
-
-      const post = $("[data-sheet-post]"), p = w.post;
-      if (post) {
-        post.innerHTML = !p ? "" :
-          (p.note ? '<p class="post-note">' + esc(p.note) + "</p>" : "") +
-          (p.story ? '<section class="post-block"><h4>' + esc(tr(isGame ? "game" : kind === "web" ? "house" : "idea")) + '</h4><p>' + esc(p.story) + "</p></section>" : "") +
-          (p.built && p.built.length ? '<section class="post-block"><h4>' + esc(tr("built")) + '</h4><ul class="post-list">' + p.built.map(b => "<li>" + esc(b) + "</li>").join("") + "</ul></section>" : "") +
-          (p.changes && p.changes.length ? '<section class="post-block"><h4>' + esc(tr("changes")) + '</h4><ol class="post-log">' + p.changes.map(c => "<li><time>" + esc(c.date) + "</time><span>" + esc(c.text) + "</span></li>").join("") + "</ol></section>" : "") +
-          (w.url ? '<div class="post-end"><p>' + esc(tr(isGame ? "seeGame" : kind === "web" ? "seeIt" : "tryIt")) + '</p><a class="btn btn-solid btn-big" href="' + esc(w.url) + '" target="_blank" rel="noopener"' + (playable ? ' data-play="' + esc(w.id) + '"' : "") + '>' + esc(tr(isGame ? "playX" : kind === "web" ? "visitX" : L1)) + (kind === "web" || isGame ? " " + esc(w.title) : "") + (playable ? "" : " ↗") + "</a></div>" : "");
-      }
-      sheet.classList.toggle("is-post", !!p);
+      $("[data-caso]").innerHTML = casoHTML(w, kind, playable, tr(L1));
+      const CC = (window.__CASOS__ || {})[w.id];
+      if (CC && CC.color) sheet.style.setProperty("--cs", CC.color); else sheet.style.removeProperty("--cs");
       sheet.classList.remove("is-scrolled");
       if (!sheet.open) sheet.showModal();
       root.classList.add("is-locked"); adoptOverlays();
@@ -670,15 +672,12 @@ void main(){
 
     sheet.addEventListener("click", (e) => {
       if (e.target.closest("[data-sheet-close]")) { closeWork(); return; }
-      const th = e.target.closest(".thumb");
-      if (th) {
-        $$(".thumb", sheet).forEach(t => t.classList.toggle("is-on", t === th));
-        const img = $("[data-sheet-cover] img");
-        if (img) {
-          img.style.transition = "opacity .25s"; img.style.opacity = "0";
-          setTimeout(() => { img.src = th.dataset.src; img.alt = th.dataset.alt; img.onload = () => (img.style.opacity = "1"); }, 200);
-        }
-        sheet.scrollTo({ top: 0, behavior: "smooth" });
+      const nx = e.target.closest("[data-next]");
+      if (nx) { // cambia de ficha sin añadir pasos: "Volver" sigue llevando a los trabajos
+        const id = nx.dataset.next;
+        openWork(id, false);
+        history.replaceState(history.state && history.state.bfWork ? { bfWork: id } : history.state, "", "#proyecto-" + id);
+        return;
       }
       const want = e.target.closest("[data-want]");
       if (want) {

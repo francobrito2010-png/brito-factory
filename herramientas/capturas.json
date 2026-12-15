@@ -1,0 +1,310 @@
+[
+ {
+  "id": "blive",
+  "url": "https://blive-lounge-bar.bliveloungebar-web.workers.dev",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#carta",
+    "mas": -70
+   },
+   {
+    "sel": "#ambiente",
+    "mas": -70
+   },
+   {
+    "sel": "#ambiente",
+    "mas": 700
+   },
+   {
+    "sel": "#reservas",
+    "mas": -70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#carta",
+    "mas": -70
+   },
+   {
+    "sel": "#reservas",
+    "mas": -70
+   }
+  ]
+ },
+ {
+  "id": "shisha-store",
+  "url": "https://shishastoreamadora.pt/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": ".container.section:nth-of-type(3), .ess-band",
+    "mas": -1150
+   },
+   {
+    "sel": ".ess-band",
+    "mas": -70
+   },
+   {
+    "sel": ".vibe",
+    "mas": -250
+   },
+   {
+    "sel": "#loja",
+    "mas": -200
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": ".ess-band",
+    "mas": -70
+   },
+   {
+    "sel": "#loja",
+    "mas": -70
+   }
+  ]
+ },
+ {
+  "id": "bikefactory",
+  "url": "https://francobrito2010-png.github.io/p1212/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#hero",
+    "mas": 2600
+   },
+   {
+    "sel": "#categorias",
+    "mas": -70
+   },
+   {
+    "sel": ".cap.sec.dark",
+    "mas": -70
+   },
+   {
+    "sel": "#galeria",
+    "mas": -70
+   },
+   {
+    "sel": "#dicas",
+    "mas": -900
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#categorias",
+    "mas": -70
+   },
+   {
+    "sel": ".cap.sec.dark",
+    "mas": -70
+   }
+  ]
+ },
+ {
+  "id": "sushifactory",
+  "url": "https://francobrito2010-png.github.io/sushi-factory-demo/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#destacados",
+    "mas": -180
+   },
+   {
+    "sel": "#carta",
+    "mas": -70
+   },
+   {
+    "sel": "#chef",
+    "mas": -180
+   },
+   {
+    "sel": "#sake",
+    "mas": -70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#destacados",
+    "mas": -70
+   },
+   {
+    "sel": "#carta",
+    "mas": -70
+   }
+  ]
+ },
+ {
+  "id": "ribeirada",
+  "url": "https://francobrito2010-png.github.io/cervejaria-ribeirada-demo/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#casa",
+    "mas": 0
+   },
+   {
+    "sel": "#casa",
+    "mas": 520
+   },
+   {
+    "sel": "#historias",
+    "mas": -140
+   },
+   {
+    "sel": "#contacto",
+    "mas": -200
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#casa",
+    "mas": -70
+   },
+   {
+    "sel": "#historias",
+    "mas": -70
+   }
+  ]
+ },
+ {
+  "id": "a-minha-avo",
+  "url": "https://francobrito2010-png.github.io/a-minha-avo-demo/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#classicos",
+    "mas": -70
+   },
+   {
+    "sel": "#menu",
+    "mas": -70
+   },
+   {
+    "sel": "#galeria",
+    "mas": -70
+   },
+   {
+    "sel": "#casa",
+    "mas": -70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#classicos",
+    "mas": -70
+   },
+   {
+    "sel": "#menu",
+    "mas": -70
+   }
+  ]
+ },
+ {
+  "id": "vitoria",
+  "url": "https://vitoria-restaurante-lisboa.netlify.app/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#pato",
+    "mas": -180
+   },
+   {
+    "sel": "#carta",
+    "mas": -70
+   },
+   {
+    "sel": "#historia",
+    "mas": -70
+   },
+   {
+    "sel": "#contacto",
+    "mas": -70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#pato",
+    "mas": -70
+   },
+   {
+    "sel": "#carta",
+    "mas": -70
+   }
+  ]
+ },
+ {
+  "id": "rikiki",
+  "url": "https://rikiki-muestra-fb.netlify.app/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#arepas",
+    "mas": -70
+   },
+   {
+    "sel": ".cachapas",
+    "mas": -70
+   },
+   {
+    "sel": "#historia",
+    "mas": -70
+   },
+   {
+    "sel": "#menu",
+    "mas": -70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#arepas",
+    "mas": -70
+   },
+   {
+    "sel": "#menu",
+    "mas": -70
+   }
+  ]
+ }
+]
