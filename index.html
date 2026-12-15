@@ -68,12 +68,11 @@
       document.getElementById('bf-intro') || read('sessionStorage', key) ||
       performance.getEntriesByType?.('navigation')[0]?.type === 'back_forward') return;
 
-  // La carga del carrusel es independiente. Aquí solo se elige el coste de la entrada.
+  // Todos los teléfonos ven la misma entrada que el ordenador. A los más justos solo se les baja la nitidez de los trazos.
   const slow = Number(read('localStorage', 'bf-3d-movil-no')) || 0;
-  const light = anchor || query.get('3d') === 'no' || navigator.connection?.saveData ||
-    (navigator.hardwareConcurrency || 8) < 4 || (navigator.deviceMemory || 8) < 4 ||
-    (Date.now() - slow < 30 * 864e5);
-  const size = Math.round(Math.min(innerWidth * .374, innerHeight * .258, 282) * (light ? .78 : 1));
+  const light = query.get('3d') === 'no'; // versión mínima, solo para pruebas
+  const justo = (navigator.hardwareConcurrency || 8) < 4 || (navigator.deviceMemory || 8) < 4 || Date.now() - slow < 30 * 864e5;
+  const size = Math.round(Math.min(innerWidth * .45, innerHeight * .258, 282) * (light ? .78 : 1));
   if (size < 54) return;
 
   /* Ritmo, en milisegundos. «gesto» es lo mínimo hasta despegar; si la web aún no está lista,
@@ -85,7 +84,7 @@
 #bf-intro{--gold:var(--acc,#c49a5a);--paper:var(--fg,#ece7dd);--coal:var(--bg,#0f0f0e);
 position:fixed;inset:0;isolation:isolate;z-index:2147483645;overflow:hidden;pointer-events:auto;touch-action:pan-y pinch-zoom;
 user-select:none;-webkit-user-select:none;line-height:1;color:var(--paper);font-family:var(--sans,Arial,sans-serif);
-animation:bf-release 0s 3.4s forwards}
+animation:bf-release 0s 5.6s forwards}
 @keyframes bf-release{to{visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#bf-intro{display:none!important}}
 #bf-intro *{box-sizing:border-box;pointer-events:none}
@@ -112,7 +111,7 @@ display:flex;align-items:center;gap:.52em;margin-top:.18em;opacity:0;will-change
 #bf-intro .bfi-city:before,#bf-intro .bfi-city:after{content:"";height:1px;width:1em;background:currentColor;opacity:.5}
 #bf-intro.bfi-lite .bfi-aro{position:absolute;inset:0;border:1px solid var(--gold);border-radius:50%}
 #bf-intro.bfi-lite .bfi-city{display:none}
-html.bfi-open .nav-logo .mono-mark{opacity:0;animation:bf-bar-safe 0s 3.4s forwards}
+html.bfi-logo .nav-logo .mono-mark{opacity:0;animation:bf-bar-safe 0s 5.6s forwards}
 @keyframes bf-bar-safe{to{opacity:1}}
 html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hidden;contain-intrinsic-size:auto 1px}
 `;
@@ -219,7 +218,7 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
   }
   // Se engancha el lienzo a la pantalla antes de empezar: si no, los primeros trazos no se verían
   let montado = false;
-  const ancho = Math.min(960, Math.round(size * 2.1 * Math.min(devicePixelRatio || 1, 2.4)));
+  const ancho = Math.min(960, Math.round(size * 2.1 * Math.min(devicePixelRatio || 1, justo ? 1.7 : 2.4)));
   function monta() {
     montado = true; canvas.width = canvas.height = ancho;
     const lienzo = canvas.transferControlToOffscreen();
@@ -252,13 +251,14 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     addEventListener('click', todo, true); // si pulsa un botón que salta a otra sección, todo listo ya
     requestAnimationFrame(paso);
   }
-  const events = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin', 'pagehide', 'orientationchange', 'hashchange'];
+  const events = ['pointerdown', 'wheel', 'keydown', 'focusin', 'pagehide', 'orientationchange', 'hashchange'];
   function fin() {
     if (ended) return;
     ended = true;
     clearTimeout(timer); clearTimeout(tope);
     hilo?.terminate(); if (local) local.vivo = false;
     suelta();
+    root.classList.remove('bfi-logo');
     intro.remove(); css.remove();
     for (const ev of events) window.removeEventListener(ev, close, true);
     document.removeEventListener('visibilitychange', close);
@@ -267,29 +267,27 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     window.__bfEntrada = false;
     window.dispatchEvent(new Event('bf-entrada-fin')); // aquí siguen las animaciones de la web y la mano 3D
   }
-  // El visitante la salta: se desvanece en un suspiro, sin corte
+  // El visitante la salta (ratón, rueda o teclado): se desvanece en un suspiro, sin corte.
+  // Un toque en el teléfono no la corta: al sujetarlo se toca la pantalla sin querer, y dura menos de dos segundos
   function close(event) {
-    if (ended || saliendo) return;
+    if (ended || saliendo || event?.type === 'pointerdown' && event.pointerType !== 'mouse') return;
     saliendo = true;
-    // El clic del mismo toque no debe llegar al botón que hay debajo; el siguiente gesto queda libre.
-    if (/^(pointerdown|touchstart)$/.test(event?.type) && event.target === intro) {
+    // El clic del mismo gesto no debe llegar al botón que hay debajo; el siguiente queda libre.
+    if (event?.type === 'pointerdown' && event.target === intro) {
       const releaseTap = () => {
         window.removeEventListener('click', absorb, true);
         window.removeEventListener('pointerdown', releaseTap, true);
-        window.removeEventListener('touchstart', releaseTouch, true);
       };
-      const touchOnly = event.type === 'touchstart';
-      const releaseTouch = () => { if (touchOnly) releaseTap(); };
       const absorb = e => {
         if (e.detail > 0 || e.pointerType) { e.preventDefault(); e.stopImmediatePropagation(); }
         releaseTap();
       };
       window.addEventListener('click', absorb, true);
       window.addEventListener('pointerdown', releaseTap, true);
-      if (touchOnly) window.addEventListener('touchstart', releaseTouch, true);
       setTimeout(releaseTap, 750);
     }
     intro.style.pointerEvents = 'none';
+    root.classList.remove('bfi-logo');
     suelta();
     if (document.hidden || event?.type === 'pagehide') return fin();
     intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' }).onfinish = fin;
@@ -357,9 +355,10 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     window.__bfEntrada = true; // main.js arranca a trocitos y deja quietas sus animaciones mientras tanto
     document.head.append(css);
     document.body.prepend(intro);
+    root.classList.add('bfi-logo');
     if (!anchor) root.classList.add('bfi-open');
     ejeY.style.transform = caption.style.transform = 'translateY(' + alto + 'px)';
-    timer = setTimeout(fin, 3300);
+    timer = setTimeout(fin, 5400);
     /* El telón ya está puesto. Los trazos arrancan cuando el navegador encadena dos fotogramas seguidos,
        es decir, cuando acaba de colocar la portada, y el hilo está encendido (máximo 0,7 s) */
     enciende();
