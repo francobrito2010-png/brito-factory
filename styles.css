@@ -1669,3 +1669,15 @@ html.book-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .cs-next img { transition: none; } }
 .sheet .btn { font-size: 1rem; letter-spacing: 0; text-transform: none; }
 .sheet-back, .sheet-top-visit { font-size: 1rem; }
+
+/* La mano con el móvil en la página principal (lib/bike-mano) */
+.mano-home { color: var(--fg); padding-inline: var(--gutter); border-bottom: 1px solid var(--hair); }
+.mano-home .cs-text p { color: color-mix(in srgb, var(--fg) 78%, transparent); }
+.mano-home .cs-text .mano-ref { font-size: 1rem; color: var(--muted); }
+.mano-home.bf-mano-activa .cs-text { padding-left: var(--gutter); }
+@media (max-width: 760px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .mano-home.bf-mano-activa .cs-text { padding-inline: 18px; }
+  .mano-home.bf-mano-activa .sec-title { font-size: clamp(2rem, 10vw, 3.4rem); }
+  .mano-home.bf-mano-activa .sec-title br { display: none; }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-aspect-ratio: 4/5) { .mano-home.bf-mano-activa .sec-title em { margin-left: .22em; } }
