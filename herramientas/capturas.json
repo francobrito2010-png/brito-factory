@@ -382,5 +382,11 @@
     "mas": 30
    }
   ]
+ },
+ {
+  "id": "borala",
+  "url": "https://francobrito2010-png.github.io/p1216b/?lang=pt",
+  "pc": [ { "mas": 0 }, { "sel": "#historia", "mas": 40 }, { "sel": "#carta", "mas": 60 }, { "sel": "#caminho", "mas": 40 }, { "sel": "#videos", "mas": 40 } ],
+  "movil": [ { "mas": 0 }, { "sel": "#carta", "mas": 60 }, { "sel": "#videos", "mas": 50 } ]
  }
 ]
