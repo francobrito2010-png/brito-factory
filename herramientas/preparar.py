@@ -7,7 +7,7 @@ O = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "im
 # que captura va en cada hueco: portada, escena 1, 2, 3
 ELEGIDAS = {"blive": "p1 p2 p3 p5", "shisha-store": "p1 p2 p3 p4", "bikefactory": "p1 p3 p4 p2", "sushifactory": "p1 p3 p2 p5",
             "ribeirada": "p2 p3 p4 p1", "a-minha-avo": "p1 p2 p3 p4", "vitoria": "p1 p2 p3 p4", "rikiki": "p1 p2 p3 p5",
-            "taberna": "p1 p2 p3 p5", "cork": "p1 p2 p3 p5",
+            "taberna": "p1 p2 p3 p5", "cork": "p1 p2 p3 p5", "nuvola": "p1 p2 p3 p5",
             "kokko": "p1 p2 p3 p5",
             "borala": "p1 p2 p3 p5"}
 tot = 0
