@@ -344,5 +344,43 @@
     "mas": -50
    }
   ]
+ },
+ {
+  "id": "kokko",
+  "url": "https://francobrito2010-png.github.io/p1216k/?lang=pt",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#historia",
+    "mas": 30
+   },
+   {
+    "sel": "#carta",
+    "mas": 60
+   },
+   {
+    "sel": "#galeria",
+    "mas": 70
+   },
+   {
+    "sel": "#filme",
+    "mas": 70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#carta",
+    "mas": 30
+   },
+   {
+    "sel": "#filme",
+    "mas": 30
+   }
+  ]
  }
 ]
