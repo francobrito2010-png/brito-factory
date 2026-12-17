@@ -638,7 +638,9 @@ void main(){
   function mountWorks() {
     const grid = $("[data-works]");
     if (!grid || !data.works || grid.querySelector(".card")) return;
-    grid.innerHTML = data.works.map(w0 => {
+    // Primero las elegidas en manifest.js (carrusel.primero); después, el resto
+    const P = (data.carrusel || {}).primero || [], puesto = (w) => { const i = P.indexOf(w.id); return i < 0 ? P.length : i; };
+    grid.innerHTML = data.works.slice().sort((a, b) => puesto(a) - puesto(b)).map(w0 => {
       const w = wl(w0);
       const slot = w.status === "fabricando";
       return '<button type="button" class="card' + (slot ? " is-slot" : "") + '" data-id="' + esc(w.id) + '" data-line="' + esc(w.line) + '" style="view-transition-name:vt-' + esc(w.id) + '">' +
@@ -648,14 +650,33 @@ void main(){
         (w.post ? '<span class="card-read">' + esc(tr("read")) + ' <i aria-hidden="true">→</i></span>' : "") +
         "</button>";
     }).join("");
+    recorta(); pintaTodos();
+  }
+
+  // El carrusel lleva un máximo de webs; las que no caben (o no son del filtro) quedan fuera
+  function recorta() {
+    const max = (data.carrusel || {}).max || Infinity; let n = 0;
+    $$(".card", $("[data-works]")).forEach(c => c.classList.toggle("is-out", (lastFilter !== "all" && c.dataset.line !== lastFilter) || ++n > max));
+  }
+
+  // «Ver todos los trabajos»: cuadrícula con todas las webs, debajo del carrusel. Las imágenes se cargan al abrirla
+  function pintaTodos() {
+    const b = $("[data-todos-btn]"), g = $("[data-todos]"); if (!b || !g) return;
+    const abierto = b.getAttribute("aria-expanded") === "true";
+    b.hidden = data.works.length <= ((data.carrusel || {}).max || Infinity);
+    b.textContent = abierto ? tr("verMenos") : tr("verTodos") + " (" + data.works.length + ")";
+    g.hidden = !abierto;
+    g.innerHTML = !abierto ? "" : data.works.map(w0 => {
+      const w = wl(w0);
+      return '<button type="button" class="tw" data-id="' + esc(w.id) + '"><span class="tw-img"><img src="' + esc(w.image) + '" alt="" loading="lazy" decoding="async"></span><b>' + esc(w.title) + "</b><small>" + esc(lineName(w.line)) + " · " + esc(tr("status_" + w.status)) + "</small></button>";
+    }).join("");
   }
 
   function setFilter(f, instant) {
     lastFilter = f || "all";
     const chips = $$("[data-filter]");
     chips.forEach(c => c.classList.toggle("is-on", c.dataset.filter === lastFilter));
-    const run = () => $$(".card").forEach(c => c.classList.toggle("is-out", lastFilter !== "all" && c.dataset.line !== lastFilter));
-    if (instant) run(); else vt(run);
+    if (instant) recorta(); else vt(recorta);
   }
 
   let openWorkById = () => {};
@@ -670,6 +691,11 @@ void main(){
       const card = e.target.closest(".card");
       if (card) openWork(card.dataset.id, true);
     });
+    const todosB = $("[data-todos-btn]"), todosG = $("[data-todos]");
+    if (todosB && todosG) {
+      todosB.addEventListener("click", () => { todosB.setAttribute("aria-expanded", String(todosB.getAttribute("aria-expanded") !== "true")); pintaTodos(); });
+      todosG.addEventListener("click", (e) => { const t = e.target.closest(".tw"); if (t) openWork(t.dataset.id, true); });
+    }
 
     // Ficha del proyecto. Textos e imágenes en lib/casos.js; si una web aún no está ahí,
     // se usan los de manifest.js, así cualquier trabajo nuevo funciona desde el primer día.
