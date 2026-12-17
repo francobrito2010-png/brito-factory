@@ -1233,7 +1233,7 @@ html[data-cur="flecha"], html[data-cur="flecha"] * {
 }
 
 /* ============ 9. Reduced-motion (solo lo intrusivo) ============ */
-@media (prefers-reduced-motion: reduce) {
+@media not all {
   .dot, .card-status[data-s="fabricando"]::before { animation: none; }
   html { scroll-behavior: auto; }
 }
@@ -1412,7 +1412,7 @@ html.book-open { overflow: hidden; }
 .wa-float.is-on { transform: none; opacity: 1; }
 .wa-float:hover { background: var(--acc); }
 
-@media (prefers-reduced-motion: reduce) {
+@media not all {
   .marquee-track { animation: none; }
 }
 
@@ -1424,7 +1424,7 @@ html.book-open { overflow: hidden; }
 .hero-title .flex-line { white-space: normal; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .clients { margin-top: -.2rem; }
-@media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
+@media not all { .wa-float { transition: none; } }
 @media (max-width: 380px) { .hero-title { font-size: clamp(2.6rem, 13.5vw, 4rem); } }
 .flex-line .wd { display: inline-block; white-space: nowrap; }
 /* Portada: el texto y los botones siempre uno debajo del otro */
@@ -1518,7 +1518,7 @@ html.book-open { overflow: hidden; }
 .belt.is-3d:has(.work-grid .card:focus-visible) .belt-rail { opacity: 1; }
 .belt.is-3d:has(.work-grid .card:focus-visible) .belt-3d { opacity: 0; }
 
-@media (prefers-reduced-motion: reduce) {
+@media not all {
   .belt.is-live .card-cover, .belt.is-live .card-cover img { transform: none; }
 }
 
@@ -1589,7 +1589,7 @@ html.book-open { overflow: hidden; }
   .cs-hero { padding-bottom: 4.2rem; }
   .cs-acts .btn { flex: 1 1 auto; justify-content: center; }
 }
-@media (prefers-reduced-motion: reduce) { .cs-next img { transition: none; } }
+@media not all { .cs-next img { transition: none; } }
 .sheet .btn { font-size: 1rem; letter-spacing: 0; text-transform: none; }
 .sheet-back, .sheet-top-visit { font-size: 1rem; }
 

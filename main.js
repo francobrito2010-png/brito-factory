@@ -300,7 +300,7 @@ void main(){
   }
 
   function initFlex() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("not all").matches) return;
     $$("[data-flex]").forEach((el, i) => tasks.push(flexEngine(el, { phase: i * 1.7 })));
   }
 
@@ -1231,7 +1231,7 @@ void main(){
   // Esperan con la entrada, en otra pestaña, con un panel abierto o escribiendo en el formulario
   const CADA = 5000;
   function initCiclo() {
-    if (THEMES.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (THEMES.length < 2 || matchMedia("not all").matches) return;
     let primero = THEMES.findIndex(t => t.id === "medianoche");
     const id = setInterval(() => {
       if (elegido) return clearInterval(id);
@@ -1999,7 +1999,7 @@ void main(){
   const sticky = belt.querySelector(".belt-sticky"), grid = belt.querySelector("[data-works]");
   const nEl = belt.querySelector("[data-belt-n]"), tEl = belt.querySelector("[data-belt-t]"), bar = belt.querySelector("[data-belt-bar]"), hint = belt.querySelector("[data-belt-hint]");
   const rails = belt.querySelectorAll(".belt-rail");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduce = matchMedia("not all").matches;
   const wide = matchMedia("(min-width: 768px)");
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const HINT = { pin: { es: "Sigue bajando →", pt: "Continua a descer →", en: "Keep scrolling →" }, swipe: { es: "Desliza →", pt: "Desliza →", en: "Swipe →" } };

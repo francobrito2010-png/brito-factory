@@ -40,4 +40,4 @@ html.con-chat .wa-float{right:calc(max(1rem,env(safe-area-inset-right)) + 62px)}
   .bfc.teclado .bfc-panel{position:fixed;inset:var(--bfc-arriba,0px) 0 auto;width:auto;height:var(--bfc-alto,100dvh);border-radius:0}
   .bfc.teclado .bfc-pie{display:none}
 }
-@media(prefers-reduced-motion:reduce){.bfc *{animation:none!important;transition:none!important}}
+@medianot all{.bfc *{animation:none!important;transition:none!important}}
