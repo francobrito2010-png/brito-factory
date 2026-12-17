@@ -196,9 +196,9 @@ void main(){
     const U = {}; ["uRes", "uTime", "uMouse", "uAmt", "uBg", "uFg", "uAcc", "uAcc2"].forEach(n => U[n] = gl.getUniformLocation(pr, n));
 
     // Modo ahorro: en móviles modestos o con "ahorro de datos", menos resolución y 30 fps
-    const LOW = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 ||
+    const LOW = // solo con «ahorro de datos» activado
       !!(navigator.connection && navigator.connection.saveData);
-    const SCALE = LOW || !fineHover ? 0.34 : 0.5;
+    const SCALE = 0.5; // misma nitidez en el teléfono que en el ordenador
     let lastDraw = -1, aw = 0, ah = 0;
     function size() {
       // En el móvil la barra del navegador cambia el alto al bajar: no se rehace el fondo por eso (parpadeaba)

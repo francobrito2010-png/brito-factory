@@ -43,13 +43,13 @@
   <script defer src="lib/works-i18n.js?v=20261216nuvola2"></script>
   <script defer src="lib/casos.js?v=20261216nuvola2"></script>
   <script defer src="lib/flipbook.js?v=20261215h"></script>
-  <script defer src="main.js?v=20261217f"></script>
+  <script defer src="main.js?v=20261217g"></script>
   <script defer src="lib/bike-mano/bf-mano.js?v=20261215h"></script>
-  <script defer src="lib/ia/ia.js?v=20261215j"></script>
+  <script defer src="lib/ia/ia.js?v=20261217g"></script>
   <script defer src="lib/fantasmas.js?v=20261215m"></script>
   <link rel="stylesheet" href="lib/chat/chat.css?v=20261217a">
   <script defer src="lib/chat/chat.js?v=20261217d" data-servicio="https://brito-factory-chat.francobrito2010.workers.dev"></script>
-  <script type="module" src="lib/carrusel3d.js?v=20261217e"></script>
+  <script type="module" src="lib/carrusel3d.js?v=20261217g"></script>
 </head>
 <body>
 <!-- BF entrada | inicio -->
@@ -221,7 +221,7 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
   }
   // Se engancha el lienzo a la pantalla antes de empezar: si no, los primeros trazos no se verían
   let montado = false;
-  const ancho = Math.min(960, Math.round(size * 2.1 * Math.min(devicePixelRatio || 1, justo ? 1.7 : 2.4)));
+  const ancho = Math.min(960, Math.round(size * 2.1 * Math.min(devicePixelRatio || 1, 2.4)));
   function monta() {
     montado = true; canvas.width = canvas.height = ancho;
     const lienzo = canvas.transferControlToOffscreen();
@@ -335,7 +335,11 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     clearTimeout(timer); timer = setTimeout(fin, falta + V + 700);
   }
   const readyObserver = new MutationObserver(() => { if (root.classList.contains('is-ready')) ready(); });
-  function ready() { if (lista) return; lista = true; readyObserver.disconnect(); if (inicioLetras) vuela(); }
+  function ready() { if (lista) return; lista = true; readyObserver.disconnect(); if (inicioLetras) vamos(); }
+  // El logo sigue girando hasta que el 3D de la web está descargado (como mucho 3,2 s desde que empieza)
+  function vamos() {
+    Promise.race([window.__bfPrecarga || 0, new Promise(ok => setTimeout(ok, Math.max(0, inicio + 3200 - reloj())))]).then(vuela);
+  }
 
   /* ---------- Letras: esperan a la tipografía de la marca (máximo 0,35 s) para no cambiar a mitad ---------- */
   let inicioLetras = 0;
@@ -350,7 +354,7 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
       anima(name, [{ opacity: 0, transform: 'translateY(.7em)' }, { opacity: 1, transform: 'none' }], 620, d + 150, OUT);
       anima(city, [{ opacity: 0, transform: 'translateY(.4em)' }, { opacity: 1, transform: 'none' }], 620, d + 270, OUT);
     }
-    if (lista) vuela();
+    if (lista) vamos();
   }
 
   let inicio = 0;
@@ -374,7 +378,7 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
       if ((seguidos < 2 || espera) && w - puesto < 700) return requestAnimationFrame(arranca);
       inicio = w;
       trazos();
-      tope = setTimeout(() => { if (!inicioLetras) letras(); vuela(); }, R.tope);
+      tope = setTimeout(() => { if (!inicioLetras) letras(); vamos(); }, R.tope);
       const tipos = document.fonts?.load ? Promise.all([document.fonts.load('620 20px Archivo'), document.fonts.load('italic 400 20px "Instrument Serif"')]).catch(() => {}) : 0;
       Promise.race([tipos, new Promise(ok => setTimeout(ok, 350))]).then(letras);
     };
