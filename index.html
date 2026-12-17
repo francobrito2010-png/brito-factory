@@ -63,12 +63,13 @@
   const motion = matchMedia('not all');
   const query = new URLSearchParams(location.search);
   const anchor = !!location.hash && location.hash !== '#top';
-  const key = 'bf-intro-v1';
   const read = (storage, id) => {
     try { return window[storage].getItem(id); } catch { return null; }
   };
-  if (!document.body || motion.matches || document.hidden || !document.body.animate ||
-      document.getElementById('bf-intro') || read('sessionStorage', key) ||
+  // Sale siempre que se abre la web, en cualquier navegador (también los de Instagram o WhatsApp,
+  // que cargan la página escondida: la entrada espera a que se vea). Solo se la salta «atrás/adelante».
+  if (!document.body || motion.matches || !document.body.animate ||
+      document.getElementById('bf-intro') ||
       performance.getEntriesByType?.('navigation')[0]?.type === 'back_forward') return;
 
   // Todos los teléfonos ven la misma entrada que el ordenador. A los más justos solo se les baja la nitidez de los trazos.
@@ -254,7 +255,8 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     addEventListener('click', todo, true); // si pulsa un botón que salta a otra sección, todo listo ya
     requestAnimationFrame(paso);
   }
-  const events = ['pointerdown', 'wheel', 'keydown', 'focusin', 'pagehide', 'orientationchange', 'hashchange'];
+  const events = ['pointerdown', 'wheel', 'keydown', 'pagehide', 'hashchange'];
+  const oculta = () => { if (document.hidden && inicio) close(); }; // solo si se va a otra app a mitad
   function fin() {
     if (ended) return;
     ended = true;
@@ -264,7 +266,7 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     root.classList.remove('bfi-logo');
     intro.remove(); css.remove();
     for (const ev of events) window.removeEventListener(ev, close, true);
-    document.removeEventListener('visibilitychange', close);
+    document.removeEventListener('visibilitychange', oculta);
     motion.removeEventListener?.('change', close);
     readyObserver.disconnect();
     window.__bfEntrada = false;
@@ -362,14 +364,13 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     window.__bfEntrada = true; // main.js arranca a trocitos y deja quietas sus animaciones mientras tanto
     document.head.append(css);
     document.body.prepend(intro);
-    root.classList.add('bfi-logo');
     if (!anchor) root.classList.add('bfi-open');
     ejeY.style.transform = caption.style.transform = 'translateY(' + alto + 'px)';
-    timer = setTimeout(fin, 5400);
+    if (document.hidden) intro.style.animationPlayState = 'paused';
     /* El telón ya está puesto. Los trazos arrancan cuando el navegador encadena dos fotogramas seguidos,
        es decir, cuando acaba de colocar la portada, y el hilo está encendido (máximo 0,7 s) */
     enciende();
-    const puesto = reloj(); let antes = 0, seguidos = 0;
+    let puesto = 0, antes = 0, seguidos = 0;
     const arranca = () => {
       if (ended || saliendo) return;
       const w = reloj();
@@ -382,13 +383,22 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
       const tipos = document.fonts?.load ? Promise.all([document.fonts.load('620 20px Archivo'), document.fonts.load('italic 400 20px "Instrument Serif"')]).catch(() => {}) : 0;
       Promise.race([tipos, new Promise(ok => setTimeout(ok, 350))]).then(letras);
     };
-    requestAnimationFrame(arranca);
+    // El reloj de la entrada empieza cuando la página se ve de verdad
+    const empieza = () => {
+      if (document.hidden || puesto) return;
+      document.removeEventListener('visibilitychange', empieza);
+      intro.style.animationPlayState = '';
+      root.classList.add('bfi-logo');
+      timer = setTimeout(fin, 5400);
+      puesto = reloj();
+      requestAnimationFrame(arranca);
+    };
+    document.addEventListener('visibilitychange', empieza); empieza();
     for (const ev of events) window.addEventListener(ev, close, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', close);
+    document.addEventListener('visibilitychange', oculta);
     motion.addEventListener?.('change', close);
     if (root.classList.contains('is-ready')) ready();
     else readyObserver.observe(root, { attributeFilter: ['class'] });
-    try { sessionStorage.setItem(key, '1'); } catch {}
   } catch { fin(); }
 })();
 </script>
