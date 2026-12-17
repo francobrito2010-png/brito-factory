@@ -653,17 +653,22 @@ void main(){
     recorta(); pintaTodos();
   }
 
-  // El carrusel lleva un máximo de webs; las que no caben (o no son del filtro) quedan fuera
+  // En el ordenador el carrusel lleva un máximo de webs (el scroll no se alarga). En el teléfono se pasa
+  // con el dedo y no alarga nada: salen todas. Las que no son del filtro quedan fuera
+  const mqTope = matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+  const tope = () => mqTope.matches ? (data.carrusel || {}).max || Infinity : Infinity;
+  mqTope.addEventListener?.("change", () => { recorta(); pintaTodos(); });
   function recorta() {
-    const max = (data.carrusel || {}).max || Infinity; let n = 0;
+    const max = tope(); let n = 0;
     $$(".card", $("[data-works]")).forEach(c => c.classList.toggle("is-out", (lastFilter !== "all" && c.dataset.line !== lastFilter) || ++n > max));
   }
 
   // «Ver todos los trabajos»: cuadrícula con todas las webs, debajo del carrusel. Las imágenes se cargan al abrirla
   function pintaTodos() {
     const b = $("[data-todos-btn]"), g = $("[data-todos]"); if (!b || !g) return;
+    b.hidden = data.works.length <= tope(); // en el teléfono no hace falta: el carrusel ya las tiene todas
+    if (b.hidden) b.setAttribute("aria-expanded", "false");
     const abierto = b.getAttribute("aria-expanded") === "true";
-    b.hidden = data.works.length <= ((data.carrusel || {}).max || Infinity);
     b.textContent = abierto ? tr("verMenos") : tr("verTodos") + " (" + data.works.length + ")";
     g.hidden = !abierto;
     g.innerHTML = !abierto ? "" : data.works.map(w0 => {
