@@ -1648,7 +1648,18 @@ html.book-open { overflow: hidden; }
 .bf-promo-nota { margin: .9rem 0 0; text-align: center; font: 500 12px/1.4 Archivo, system-ui, sans-serif; color: rgba(236,231,221,.7); letter-spacing: .04em; }
 html.bf-promo-abierta { overflow: hidden; }
 
-/* Acceso discreto a socios (solo en la portada) */
-.hero-acceso { grid-column: 1 / -1; font-size: .72rem; letter-spacing: .04em; color: var(--muted); opacity: .7; margin-top: -.6rem; }
-.hero-acceso a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
-.hero-acceso a:hover { color: var(--acc); opacity: 1; }
+/* Acceso de socios: botón en la barra + botón al principio de la portada en móvil */
+.nav-acceso { display: inline-flex; align-items: center; gap: .45rem; height: 46px; padding: 0 1.05rem 0 .9rem; border-radius: 999px;
+  border: 1px solid var(--faint); font-size: .86rem; font-weight: 500; transition: all .35s var(--ease-out); }
+.nav-acceso svg { width: 18px; height: 18px; flex: none; }
+.nav-acceso:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.hero-acceso { display: none; }
+@media (max-width: 539px) {
+  .nav-acceso { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .nav-acceso span { display: none; }
+  .hero-acceso { display: inline-flex; align-items: center; gap: .5rem; justify-self: start; width: fit-content; margin-bottom: 1rem;
+    padding: .6rem 1rem .6rem .8rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
+    background: color-mix(in srgb, var(--acc) 12%, transparent); font-size: .92rem; color: var(--fg); }
+  .hero-acceso svg { width: 18px; height: 18px; color: var(--acc); }
+  .hero-acceso b { font-weight: 600; color: var(--acc); }
+}
