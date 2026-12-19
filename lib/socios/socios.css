@@ -99,3 +99,20 @@ details p{color:var(--muted);margin:.6rem 0 0}
 .sc-ojo:hover,.sc-ojo[aria-pressed=true]{color:var(--fg)}
 .sc-ojo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 .sc-ojo[aria-pressed=true] .sc-ojo-x{display:none}
+/* Pestañas del panel del socio */
+.sc-tabs3{margin:0 0 1.5rem;overflow-x:auto}
+.sc-tabs3 button{white-space:nowrap}
+.sc-ops{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.sc-ops .sc-cli{margin:0}
+.sc-muestras{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.sc-muestra{background:var(--card);border:1px solid var(--hair);border-radius:var(--r);overflow:hidden;display:grid;gap:.6rem;padding-bottom:.9rem}
+.sc-muestra img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;background:var(--faint)}
+.sc-muestra>div{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:0 .9rem}
+.sc-muestra .sc-row{justify-content:flex-start}
+.sc-guia{margin:0;padding-left:1.2rem;display:grid;gap:.8rem}
+.sc-guia b{display:block}
+.sc-guia span{color:var(--muted);font-size:.93rem}
+.sc-guion{white-space:pre-line;color:var(--muted);margin:0;border-left:2px solid var(--acc);padding-left:1rem}
+.sc-nunca{margin:0;padding-left:1.2rem;color:var(--muted);display:grid;gap:.4rem}
+.sc-nunca li::marker{content:"✕  ";color:var(--bad)}
+.sc-muestras-p{grid-template-columns:repeat(2,1fr);gap:.7rem}.sc-muestras-p .sc-muestra{text-decoration:none;color:var(--fg)}
