@@ -1647,3 +1647,8 @@ html.book-open { overflow: hidden; }
 .bf-promo button:hover { background: #C49A5A; transform: rotate(90deg); }
 .bf-promo-nota { margin: .9rem 0 0; text-align: center; font: 500 12px/1.4 Archivo, system-ui, sans-serif; color: rgba(236,231,221,.7); letter-spacing: .04em; }
 html.bf-promo-abierta { overflow: hidden; }
+
+/* Acceso discreto a socios (solo en la portada) */
+.hero-acceso { grid-column: 1 / -1; font-size: .72rem; letter-spacing: .04em; color: var(--muted); opacity: .7; margin-top: -.6rem; }
+.hero-acceso a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.hero-acceso a:hover { color: var(--acc); opacity: 1; }
