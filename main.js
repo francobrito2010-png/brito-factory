@@ -655,7 +655,7 @@ void main(){
 
   // En el ordenador el carrusel lleva un máximo de webs (el scroll no se alarga). En el teléfono se pasa
   // con el dedo y no alarga nada: salen todas. Las que no son del filtro quedan fuera
-  const mqTope = matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+  const mqTope = matchMedia("(min-width: 768px) and (hover: hover) and (pointer: fine)");
   const tope = () => mqTope.matches ? (data.carrusel || {}).max || Infinity : Infinity;
   mqTope.addEventListener?.("change", () => { recorta(); pintaTodos(); });
   function recorta() {

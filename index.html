@@ -9,6 +9,7 @@
   <meta name="theme-color" content="#0F0F0E">
   <meta name="color-scheme" content="dark"><!-- sin destello blanco antes de cargar; styles.css lo devuelve a lo normal -->
   <script>/* paleta guardada, antes del primer dibujo */
+  if (!/[?&]3d=no/.test(location.search)) document.documentElement.classList.add("bf-3d-espera");
   try { const c = JSON.parse(localStorage.getItem("bf-tono")); if (c) for (const k in c) document.documentElement.style.setProperty(k, c[k]); } catch (_) {}</script>
   <link rel="canonical" href="https://britofactory.com/">
   <meta property="og:type" content="website">
@@ -31,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 
-  <link rel="stylesheet" href="styles.css?v=20261217m">
+  <link rel="stylesheet" href="styles.css?v=20261219a">
 
   <link rel="stylesheet" href="lib/ia/ia.css?v=20261215j">
 
@@ -44,14 +45,14 @@
   <script defer src="lib/works-i18n.js?v=20261219a"></script>
   <script defer src="lib/casos.js?v=20261216nuvola2"></script>
   <script defer src="lib/flipbook.js?v=20261217m"></script>
-  <script defer src="main.js?v=20261217n"></script>
+  <script defer src="main.js?v=20261219a"></script>
   <script defer src="lib/bike-mano/bf-mano.js?v=20261217m"></script>
   <script defer src="lib/ia/ia.js?v=20261217m"></script>
   <script defer src="lib/aviso.js?v=20261219a"></script>
   <script defer src="lib/fantasmas.js?v=20261217m"></script>
   <link rel="stylesheet" href="lib/chat/chat.css?v=20261217m">
   <script defer src="lib/chat/chat.js?v=20261217d" data-servicio="https://brito-factory-chat.francobrito2010.workers.dev"></script>
-  <script type="module" src="lib/carrusel3d.js?v=20261217m"></script>
+  <script type="module" src="lib/carrusel3d.js?v=20261219a"></script>
 </head>
 <body>
 <!-- BF entrada | inicio -->

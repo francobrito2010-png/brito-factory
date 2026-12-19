@@ -1604,3 +1604,6 @@ html.book-open { overflow: hidden; }
   .mano-home.bf-mano-activa .sec-title br { display: none; }
 }
 @media (max-width: 760px) and (orientation: portrait), (max-aspect-ratio: 4/5) { .mano-home.bf-mano-activa .sec-title em { margin-left: .22em; } }
+
+/* Mientras se monta el 3D no se enseña la cinta plana (evita ver el 2D un instante) */
+.bf-3d-espera .belt:not(.is-3d) .work-grid, .bf-3d-espera .belt:not(.is-3d) .belt-rail { opacity: 0; }
