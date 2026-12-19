@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 
-  <link rel="stylesheet" href="styles.css?v=20261219a">
+  <link rel="stylesheet" href="styles.css?v=20261219b">
 
   <link rel="stylesheet" href="lib/ia/ia.css?v=20261215j">
 
@@ -766,10 +766,8 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
       data-bg="#1E1712" data-fg="#EFE6DA" data-acc="#C49A5A">
       <div class="about-grid">
         <figure class="about-photo" data-reveal>
-          <!-- ⚠ Sustituye por tu foto: assets/img/franco.webp -->
-          <div class="photo-slot">
-            <span class="mono-mark big">FB</span>
-          </div>
+          <img class="about-img" src="assets/img/franco.webp" srcset="assets/img/franco-560.webp 560w, assets/img/franco.webp 960w"
+            sizes="(min-width: 900px) 42vw, 92vw" width="960" height="1200" alt="Franco Brito" loading="lazy" decoding="async">
         </figure>
         <div class="about-copy" data-reveal>
           <p class="eyebrow">09 — Quem está por trás</p>

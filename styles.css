@@ -1607,3 +1607,7 @@ html.book-open { overflow: hidden; }
 
 /* Mientras se monta el 3D no se enseña la cinta plana (evita ver el 2D un instante) */
 .bf-3d-espera .belt:not(.is-3d) .work-grid, .bf-3d-espera .belt:not(.is-3d) .belt-rail { opacity: 0; }
+
+/* Foto de Franco en «Quién soy» */
+.about-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%;
+  border-radius: var(--radius); box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); background: color-mix(in srgb, var(--acc) 12%, transparent); }
