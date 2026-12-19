@@ -1,4 +1,23 @@
 /* Zona de socios (vendedores) y página «pedir». Mismos colores y letras que el portafolio. */
+/* App instalable + PIN */
+.sc-app{margin:1rem 0;border-color:color-mix(in srgb,#C49A5A 45%,transparent)!important;background:color-mix(in srgb,#C49A5A 8%,#141413)!important}
+.sc-app h2{margin-top:0}
+.sc-pinform{display:grid;gap:.6rem;grid-template-columns:1fr 1fr;align-items:end;margin-top:1rem}
+.sc-pinform .btn,.sc-pinform .sc-help,.sc-pinform .sc-msg{grid-column:1/-1;justify-self:start}
+.sc-pinform input{letter-spacing:.4em;text-align:center}
+.sc-pin-estado{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+.sc-pin{display:grid;justify-items:center;gap:1rem;padding:2.5rem 0 3rem;text-align:center}
+.sc-pin h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:2rem;margin:0}
+.sc-pin-logo{display:grid;place-items:center;width:64px;height:64px;border:1px solid #C49A5A;border-radius:50%;color:#C49A5A;letter-spacing:.06em}
+.sc-pin-puntos{display:flex;gap:.8rem;min-height:16px}
+.sc-pin-puntos i{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(236,231,221,.6);transition:background .15s,border-color .15s}
+.sc-pin-puntos i.on{background:#C49A5A;border-color:#C49A5A}
+.sc-pin .sc-msg{min-height:1.4em;margin:0}
+.sc-teclado{display:grid;grid-template-columns:repeat(3,76px);gap:.9rem}
+.sc-teclado button{width:76px;height:76px;border-radius:50%;border:1px solid rgba(236,231,221,.12);background:#171716;font-size:1.6rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sc-teclado button:active{background:#3a3021}
+.sc-teclado [data-borrar],.sc-teclado [data-ok]{border-color:transparent;background:none;font-size:1.3rem;color:rgba(236,231,221,.65)}
+.sc-pin-clave{background:none;border:0;color:rgba(236,231,221,.65);text-decoration:underline;cursor:pointer;margin-top:.6rem}
 :root{--bg:#0F0F0E;--fg:#ECE7DD;--acc:#C49A5A;--muted:color-mix(in srgb,var(--fg) 66%,transparent);--faint:color-mix(in srgb,var(--fg) 12%,transparent);
 --hair:color-mix(in srgb,var(--fg) 10%,transparent);--card:color-mix(in srgb,var(--fg) 4%,var(--bg));--ok:#7fbf8a;--bad:#e07a6a;
 --sans:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,serif;--r:14px;color-scheme:dark}
