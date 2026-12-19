@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /pedir/
+Disallow: /demo-fabrica/
+
+Sitemap: https://britofactory.com/sitemap.xml
