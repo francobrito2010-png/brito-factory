@@ -1631,3 +1631,17 @@ html.book-open { overflow: hidden; }
   .hero-me figcaption { position: absolute; left: 1rem; bottom: 1rem; padding: .7rem 1rem; border-radius: 12px;
     background: rgba(15,15,14,.72); backdrop-filter: blur(10px); border: 1px solid rgba(236,231,221,.12); }
 }
+
+/* Oferta de fin de año (lib/promo.js): tarjeta abajo a la izquierda */
+.bf-promo { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 70;
+  width: clamp(170px, 46vw, 280px); opacity: 0; transform: translateY(30px) scale(.94); transform-origin: 0 100%; pointer-events: none;
+  transition: opacity .5s ease, transform .7s cubic-bezier(.16,1,.3,1); }
+.bf-promo.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.bf-promo a { display: block; border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px -18px rgba(0,0,0,.75), 0 0 0 1px rgba(196,154,90,.35); transition: transform .3s; }
+.bf-promo a:hover { transform: translateY(-3px); }
+.bf-promo img { display: block; width: 100%; height: auto; }
+.bf-promo button { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border-radius: 50%; border: 0; cursor: pointer;
+  background: #141310; color: #ECE7DD; font-size: 14px; line-height: 32px; box-shadow: 0 6px 18px rgba(0,0,0,.5), 0 0 0 1px rgba(236,231,221,.2); }
+.bf-promo button:hover { background: #C49A5A; color: #141310; }
+@media (min-width: 960px) { .bf-promo { width: 260px; } }
+@media (max-width: 959px) { .bf-promo { width: clamp(140px, 40vw, 220px); bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 64px); } }
