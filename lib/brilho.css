@@ -19,3 +19,23 @@
 .wa-float .leds b.on { background: #ffb347; box-shadow: 0 0 5px rgba(255,160,50,.9); }
 
 @media (prefers-reduced-motion: reduce) { .brilho { animation: none; background-position: 50% 0; } }
+
+/* Versión blanca para los botones secundarios (Ver trabalhos, Ver exemplo, filtros, Criar o meu QR…),
+   para alternar con los negros. El filtro activo pasa a negro. */
+.btn-ghost, .pr-cta, .pr:hover .pr-cta, .chip[data-filter] {
+  background: #fafafa !important; color: #1a1a1a !important; border-color: transparent !important;
+  box-shadow: 0 12px 24px -12px rgba(0,0,0,.45), 0 2px 5px rgba(0,0,0,.12), inset 0 0 0 1px rgba(0,0,0,.06);
+}
+.btn-ghost:hover, .pr:hover .pr-cta, .chip[data-filter]:hover { background: #fff !important; }
+.btn-ghost .brilho, .pr-cta .brilho, .chip[data-filter] .brilho {
+  background-image: linear-gradient(100deg, #1a1a1a 0%, #1a1a1a 38%, #6d6d6d 46%, #d4d4d4 50%, #6d6d6d 54%, #1a1a1a 62%, #1a1a1a 100%);
+  filter: none;
+}
+.chip[data-filter].is-on {
+  background: #0b0b0b !important; color: #e9e5de !important;
+  box-shadow: 0 12px 24px -12px rgba(0,0,0,.75), inset 0 0 0 1px rgba(255,255,255,.07);
+}
+.chip[data-filter].is-on .brilho {
+  background-image: linear-gradient(100deg, #bdb8b0 0%, #bdb8b0 38%, #fff6e6 47%, #ffd9a0 50%, #fff6e6 53%, #bdb8b0 62%, #bdb8b0 100%);
+  filter: drop-shadow(0 0 6px rgba(255,170,60,.25));
+}
