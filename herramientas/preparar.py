@@ -9,7 +9,8 @@ ELEGIDAS = {"blive": "p1 p2 p3 p5", "shisha-store": "p1 p2 p3 p4", "bikefactory"
             "ribeirada": "p2 p3 p4 p1", "a-minha-avo": "p1 p2 p3 p4", "vitoria": "p1 p2 p3 p4", "rikiki": "p1 p2 p3 p5",
             "taberna": "p1 p2 p3 p5", "cork": "p1 p2 p3 p5", "nuvola": "p1 p2 p3 p5",
             "kokko": "p1 p2 p3 p5",
-            "borala": "p1 p2 p3 p5"}
+            "borala": "p1 p2 p3 p5",
+            "mandala": "p1 p2 p3 p5"}
 tot = 0
 for i, sel in ELEGIDAS.items():
     if len(sys.argv) > 1 and i not in sys.argv[1:]: continue

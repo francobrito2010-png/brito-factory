@@ -462,7 +462,77 @@
  {
   "id": "nuvola",
   "url": "https://francobrito2010-png.github.io/p1216n/?lang=pt",
-  "pc": [ { "mas": 0 }, { "sel": "#historia", "mas": 60 }, { "sel": "#carta", "mas": 70 }, { "sel": "#galeria", "mas": 70 }, { "sel": "#videos", "mas": 70 } ],
-  "movil": [ { "mas": 0 }, { "sel": "#carta", "mas": 60 }, { "sel": "#videos", "mas": 60 } ]
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#historia",
+    "mas": 60
+   },
+   {
+    "sel": "#carta",
+    "mas": 70
+   },
+   {
+    "sel": "#galeria",
+    "mas": 70
+   },
+   {
+    "sel": "#videos",
+    "mas": 70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#carta",
+    "mas": 60
+   },
+   {
+    "sel": "#videos",
+    "mas": 60
+   }
+  ]
+ },
+ {
+  "id": "mandala",
+  "url": "https://francobrito2010-png.github.io/moveis-mandala-demo/",
+  "pc": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#colecao",
+    "mas": -70
+   },
+   {
+    "sel": "#como",
+    "mas": -70
+   },
+   {
+    "sel": "#loja",
+    "mas": -70
+   },
+   {
+    "sel": "#reels",
+    "mas": -70
+   }
+  ],
+  "movil": [
+   {
+    "mas": 0
+   },
+   {
+    "sel": "#colecao",
+    "mas": -70
+   },
+   {
+    "sel": "#como",
+    "mas": -70
+   }
+  ]
  }
 ]
