@@ -1660,7 +1660,7 @@ html.bf-promo-abierta { overflow: hidden; }
   box-shadow: 0 10px 30px rgba(0,0,0,.45); opacity: 0; transform: translateY(12px); transition: opacity .4s, transform .4s; }
 .bf-reloj.is-on { opacity: 1; transform: none; }
 .bf-reloj b { color: #C49A5A; font-variant-numeric: tabular-nums; font-weight: 700; }
-@media (max-width: 539px) { .bf-promo-reloj span { min-width: 54px; } .bf-promo-reloj b { font-size: 21px; } .bf-reloj { left: 10px; bottom: 12px; padding: .5rem .75rem; font-size: 11px; } }
+@media (max-width: 539px) { .bf-promo-reloj span { min-width: 54px; } .bf-promo-reloj b { font-size: 21px; } .bf-reloj { left: 10px; bottom: auto; top: calc(78px + env(safe-area-inset-top)); padding: .5rem .75rem; font-size: 11px; } }
 
 /* Acceso de socios: botón en la barra + botón al principio de la portada en móvil */
 .nav-acceso { display: inline-flex; align-items: center; gap: .45rem; height: 46px; padding: 0 1.05rem 0 .9rem; border-radius: 999px;
@@ -1731,3 +1731,6 @@ html.promo-on .pr-normal { font-size: .55em; font-weight: 400; color: var(--mute
 .hub-qr b { font-size: .98rem; }
 .hub-qr small { font-size: .8rem; color: var(--muted); }
 .hub-qr i { font-style: normal; color: var(--acc); font-size: 1.2rem; }
+
+/* Trabalhos: sin filtros Tudo / Bares / Lojas por ahora, hay poca variedad (decisión de Franco, 20/12/2026) */
+[data-filters] { display: none !important; }
