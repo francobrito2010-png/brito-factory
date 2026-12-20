@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cria o teu código QR grátis · cores e logótipo | Brito Factory</title>
+<meta name="description" content="Gerador de códigos QR grátis: link, WhatsApp, Wi-Fi ou texto. Escolhe cores, forma e o teu logótipo e descarrega em PNG ou SVG. Sem registo, tudo no teu navegador.">
+<meta name="theme-color" content="#0F0F0E">
+<link rel="canonical" href="https://britofactory.com/qr/">
+<meta property="og:title" content="Cria o teu QR grátis · Brito Factory">
+<meta property="og:description" content="Link, WhatsApp, Wi-Fi ou texto, com as tuas cores e logótipo. Grátis e sem registo.">
+<meta property="og:url" content="https://britofactory.com/qr/">
+<meta property="og:image" content="https://britofactory.com/assets/og.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/fonts/fuentes.css?v=1">
+<style>
+:root{--bg:#0F0F0E;--fg:#ECE7DD;--acc:#C49A5A;--muted:color-mix(in srgb,var(--fg) 68%,transparent);--faint:color-mix(in srgb,var(--fg) 13%,transparent);--hair:color-mix(in srgb,var(--fg) 9%,transparent);--sans:"Archivo",ui-sans-serif,system-ui,"Segoe UI",sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"Geist Mono",ui-monospace,Consolas,monospace;--g:clamp(1.1rem,4vw,3.5rem);--ease:cubic-bezier(.16,1,.3,1)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.6 var(--sans);background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+.eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-variation-settings:"wdth" 112;font-weight:500}
+.mark{display:inline-grid;place-items:center;width:34px;height:34px;border:1px solid var(--faint);border-radius:50%;font-size:.7rem;letter-spacing:.08em;font-weight:600;font-variation-settings:"wdth" 120}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;height:46px;padding:0 1.35rem;border-radius:999px;font-size:.86rem;font-weight:500;letter-spacing:.02em;border:0;cursor:pointer;transition:background .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease)}
+.btn-solid{background:var(--fg);color:var(--bg)}.btn-solid:hover{background:var(--acc)}
+.btn-ghost{background:none;border:1px solid var(--faint)}.btn-ghost:hover{border-color:var(--fg)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--g)}
+.top{border-bottom:1px solid var(--hair)}
+.top .wrap{display:flex;align-items:center;gap:.8rem;height:68px}
+.top .logo{display:flex;align-items:center;gap:.7rem;font-weight:500}
+.top .volta{margin-left:auto;font-size:.85rem;color:var(--muted)}.top .volta:hover{color:var(--fg)}
+.cab{padding:clamp(2.5rem,6vw,4.5rem) 0 clamp(1.5rem,3vw,2.5rem)}
+h1{font-size:clamp(2.4rem,5.6vw,4.6rem);line-height:1;font-weight:300;letter-spacing:-.04em;font-variation-settings:"wdth" 88;margin:.9rem 0 1rem}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--acc)}
+.cab p{color:var(--muted);max-width:52ch}
+.app{display:grid;grid-template-columns:1fr 420px;gap:clamp(1.2rem,3vw,2.5rem);align-items:start;padding-bottom:4rem}
+.painel{border:1px solid var(--hair);border-radius:16px;padding:clamp(1.2rem,3vw,2rem);background:color-mix(in srgb,var(--fg) 2.5%,transparent)}
+.grupo{padding:1.1rem 0;border-top:1px solid var(--hair)}.grupo:first-child{border:0;padding-top:0}
+.grupo>label,.grupo>.t{display:block;font:500 .7rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem}
+.tabs,.opts{display:flex;flex-wrap:wrap;gap:.5rem}
+.tabs button,.opts button{background:none;border:1px solid var(--faint);border-radius:99px;padding:.5rem 1rem;font-size:.88rem;cursor:pointer;transition:all .3s}
+.tabs button.on,.opts button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.campos{display:grid;gap:.6rem}
+.campos input,.campos textarea,.campos select{width:100%;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid var(--faint);border-radius:10px;padding:.75rem .9rem;font-size:.95rem;outline:none}
+.campos input:focus,.campos textarea:focus{border-color:var(--acc)}
+.campos textarea{min-height:90px;resize:vertical}
+.cores{display:flex;gap:1rem;flex-wrap:wrap}
+.cor{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:var(--muted)}
+.cor input{width:44px;height:44px;border:1px solid var(--faint);border-radius:50%;padding:0;background:none;cursor:pointer;overflow:hidden}
+.cor input::-webkit-color-swatch-wrapper{padding:0}.cor input::-webkit-color-swatch{border:0;border-radius:50%}
+.temas{display:flex;gap:.5rem;margin-top:.8rem}
+.temas button{width:30px;height:30px;border-radius:50%;border:2px solid var(--faint);cursor:pointer}
+.logo-linha{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.logo-linha label.btn{position:relative;overflow:hidden}
+.logo-linha input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.logo-linha small{color:var(--muted)}
+.ver{position:sticky;top:1rem;border:1px solid var(--hair);border-radius:16px;padding:1.4rem;text-align:center}
+.ver canvas{width:100%;max-width:340px;aspect-ratio:1;border-radius:12px;display:block;margin:0 auto;box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+.ver .bts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem}
+.ver .priv{font-size:.78rem;color:var(--muted);margin-top:.9rem}
+.aviso{font-size:.8rem;color:#e8a36b;margin-top:.6rem;min-height:1.2em}
+.oferta{margin-top:1rem;border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:14px;padding:1.1rem;text-align:left;display:none}
+.oferta.on{display:block;animation:sobe .6s var(--ease)}
+.oferta b{display:block;font-weight:500;margin-bottom:.3rem}
+.oferta p{color:var(--muted);font-size:.9rem;margin-bottom:.8rem}
+footer{border-top:1px solid var(--hair);padding:2rem 0 3rem;color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+@keyframes sobe{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:900px){.app{grid-template-columns:1fr}.ver{position:static;order:-1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="/"><span class="mark">BF</span>Brito Factory</a><a class="volta" href="/">← Voltar ao portfólio</a></div></header>
+
+<main class="wrap">
+  <div class="cab">
+    <p class="eyebrow">Ferramenta grátis</p>
+    <h1>Cria o teu <em>código QR.</em></h1>
+    <p>Para o teu site, WhatsApp, Wi-Fi ou carta. Escolhe as cores, a forma e põe o teu logótipo no meio. Grátis, sem registo e sem marcas de água.</p>
+  </div>
+
+  <div class="app">
+    <div class="painel">
+      <div class="grupo">
+        <span class="t">1 · O que abre o QR</span>
+        <div class="tabs" id="tipos">
+          <button class="on" data-t="link">🔗 Link</button><button data-t="wa">💬 WhatsApp</button><button data-t="wifi">📶 Wi-Fi</button><button data-t="texto">✏️ Texto</button>
+        </div>
+        <div class="campos" style="margin-top:.9rem" id="campos"></div>
+      </div>
+      <div class="grupo">
+        <span class="t">2 · Cores</span>
+        <div class="cores">
+          <label class="cor"><input type="color" id="cFg" value="#1d3b6e">Pontos</label>
+          <label class="cor"><input type="color" id="cBg" value="#ffffff">Fundo</label>
+        </div>
+        <div class="temas" id="temas">
+          <button style="background:linear-gradient(135deg,#111 50%,#fff 50%)" data-f="#111111" data-b="#ffffff" title="Clássico"></button>
+          <button style="background:linear-gradient(135deg,#1d3b6e 50%,#fff 50%)" data-f="#1d3b6e" data-b="#ffffff" title="Azulejo"></button>
+          <button style="background:linear-gradient(135deg,#3B2A1A 50%,#F3E9D8 50%)" data-f="#3B2A1A" data-b="#F3E9D8" title="Café"></button>
+          <button style="background:linear-gradient(135deg,#0b6b3a 50%,#eefbf2 50%)" data-f="#0b6b3a" data-b="#eefbf2" title="Verde"></button>
+          <button style="background:linear-gradient(135deg,#C49A5A 50%,#0F0F0E 50%)" data-f="#C49A5A" data-b="#0F0F0E" title="Brito"></button>
+        </div>
+      </div>
+      <div class="grupo">
+        <span class="t">3 · Forma dos pontos</span>
+        <div class="opts" id="formas"><button class="on" data-f="quadrado">■ Quadrados</button><button data-f="redondo">● Redondos</button><button data-f="suave">▢ Suaves</button></div>
+      </div>
+      <div class="grupo">
+        <span class="t">4 · Logótipo no meio (opcional)</span>
+        <div class="logo-linha">
+          <label class="btn btn-ghost">Escolher imagem<input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+          <button class="btn btn-ghost" id="semLogo" hidden>Tirar logótipo</button>
+          <small>A imagem fica só no teu aparelho.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="ver">
+      <canvas id="qr" width="1024" height="1024" aria-label="Pré-visualização do código QR"></canvas>
+      <p class="aviso" id="aviso"></p>
+      <div class="bts"><button class="btn btn-solid" id="png">Descarregar PNG</button><button class="btn btn-ghost" id="svg">SVG</button></div>
+      <p class="priv">🔒 Tudo é feito no teu navegador. Não guardamos nada.</p>
+      <div class="oferta" id="oferta">
+        <b>Tens um restaurante, café ou loja?</b>
+        <p>Faço-te a carta digital que este QR abre, a ficha do Google e um link para reservas por WhatsApp.</p>
+        <a class="btn btn-solid" href="/pack-entrada/">Ver o Pack Entrada →</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>© Brito Factory · Franco Brito, Lisboa</span><span>QR Code é uma marca registada da DENSO WAVE. · <a href="/privacidad.html">Privacidade</a></span></div></footer>
+
+<script src="/lib/qrcode.js?v=1.4.4"></script>
+<script>
+(function () {
+  "use strict";
+  if (qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+
+  var $ = function (s) { return document.querySelector(s); };
+  var tipo = "link", forma = "quadrado", logo = null;
+  var CAMPOS = {
+    link:  '<input id="f1" type="url" placeholder="https://o-teu-site.pt" value="https://britofactory.com">',
+    wa:    '<input id="f1" type="tel" placeholder="Telemóvel com indicativo, ex.: 351912345678"><input id="f2" placeholder="Mensagem (opcional), ex.: Olá! Queria reservar mesa">',
+    wifi:  '<input id="f1" placeholder="Nome da rede (SSID)"><input id="f2" placeholder="Palavra-passe da rede"><select id="f3"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Sem palavra-passe</option></select>',
+    texto: '<textarea id="f1" placeholder="Escreve o teu texto">Olá! 👋</textarea>'
+  };
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+  function esc(s) { return s.replace(/([\\;,:"])/g, "\\$1"); }
+  function conteudo() {
+    if (tipo === "link") { var u = val("f1"); if (u && !/^[a-z]+:/i.test(u)) u = "https://" + u; return u; }
+    if (tipo === "wa") { var n = val("f1").replace(/\D/g, ""); if (!n) return ""; var m = val("f2"); return "https://wa.me/" + n + (m ? "?text=" + encodeURIComponent(m) : ""); }
+    if (tipo === "wifi") { if (!val("f1")) return ""; return "WIFI:T:" + val("f3") + ";S:" + esc(val("f1")) + ";" + (val("f3") === "nopass" ? "" : "P:" + esc(val("f2")) + ";") + ";"; }
+    return val("f1");
+  }
+  function poeCampos() {
+    $("#campos").innerHTML = CAMPOS[tipo];
+    $("#campos").querySelectorAll("input,textarea,select").forEach(function (e) { e.addEventListener("input", desenha); });
+    desenha();
+  }
+
+  function matriz(txt) {
+    var q = qrcode(0, logo ? "H" : "M");          // com logótipo: mais correção de erros, para continuar a ler bem
+    q.addData(txt); q.make();
+    return q;
+  }
+  function claroDemais(a, b) {                      // contraste mínimo entre pontos e fundo
+    function l(h) { var c = parseInt(h.slice(1), 16), r = c >> 16 & 255, g = c >> 8 & 255, bb = c & 255; return (r * 299 + g * 587 + bb * 114) / 1000; }
+    return Math.abs(l(a) - l(b)) < 90;
+  }
+  function eOlho(r, c, n) { return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); }
+
+  /* Desenha em canvas (PNG) e, em paralelo, gera o SVG equivalente */
+  var ultimoSVG = "";
+  function desenha() {
+    var txt = conteudo(), cv = $("#qr"), ctx = cv.getContext("2d"), S = cv.width;
+    var fg = $("#cFg").value, bg = $("#cBg").value;
+    $("#aviso").textContent = claroDemais(fg, bg) ? "⚠️ Pouco contraste entre as cores: o QR pode não ler bem." : "";
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, S, S);
+    if (!txt) { ctx.fillStyle = fg; ctx.globalAlpha = .35; ctx.font = "600 46px Archivo, sans-serif"; ctx.textAlign = "center"; ctx.fillText("Preenche os campos", S / 2, S / 2); ctx.globalAlpha = 1; ultimoSVG = ""; return; }
+    var q; try { q = matriz(txt); } catch (e) { $("#aviso").textContent = "Texto demasiado longo para um QR."; return; }
+    var n = q.getModuleCount(), m = 4, cel = S / (n + m * 2), o = m * cel;
+    var svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + m * 2) + ' ' + (n + m * 2) + '"><rect width="100%" height="100%" fill="' + bg + '"/><g fill="' + fg + '">'];
+    // zona do logótipo (fica limpa)
+    var lz = logo ? Math.ceil(n * 0.22) | 1 : 0, l0 = (n - lz) / 2;
+    ctx.fillStyle = fg;
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+      if (!q.isDark(r, c) || eOlho(r, c, n)) continue;
+      if (logo && r >= l0 - 1 && r < l0 + lz + 1 && c >= l0 - 1 && c < l0 + lz + 1) continue;
+      var x = o + c * cel, y = o + r * cel;
+      if (forma === "redondo") { ctx.beginPath(); ctx.arc(x + cel / 2, y + cel / 2, cel * .46, 0, 7); ctx.fill(); svg.push('<circle cx="' + (c + m + .5) + '" cy="' + (r + m + .5) + '" r=".46"/>'); }
+      else if (forma === "suave") { rr(ctx, x + cel * .06, y + cel * .06, cel * .88, cel * .3); ctx.fill(); svg.push('<rect x="' + (c + m + .06) + '" y="' + (r + m + .06) + '" width=".88" height=".88" rx=".3"/>'); }
+      else { ctx.fillRect(x, y, cel + .5, cel + .5); svg.push('<rect x="' + (c + m) + '" y="' + (r + m) + '" width="1.02" height="1.02"/>'); }
+    }
+    // os três "olhos" dos cantos
+    [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (p) {
+      var x = o + p[1] * cel, y = o + p[0] * cel, raio = forma === "quadrado" ? 0 : cel * 1.6, raio2 = forma === "quadrado" ? 0 : cel * .9;
+      ctx.fillStyle = fg; rr(ctx, x, y, cel * 7, raio); ctx.fill();
+      ctx.fillStyle = bg; rr(ctx, x + cel, y + cel, cel * 5, raio * .7); ctx.fill();
+      ctx.fillStyle = fg; rr(ctx, x + cel * 2, y + cel * 2, cel * 3, raio2); ctx.fill();
+      var R = forma === "quadrado" ? 0 : 1.6, X = p[1] + m, Y = p[0] + m;
+      svg.push('<rect x="' + X + '" y="' + Y + '" width="7" height="7" rx="' + R + '"/><rect x="' + (X + 1) + '" y="' + (Y + 1) + '" width="5" height="5" rx="' + R * .7 + '" fill="' + bg + '"/><rect x="' + (X + 2) + '" y="' + (Y + 2) + '" width="3" height="3" rx="' + (R ? .9 : 0) + '"/>');
+    });
+    svg.push("</g>");
+    if (logo) {
+      var lx = o + l0 * cel, ls = lz * cel, pad = ls * .08;
+      ctx.fillStyle = bg; rr(ctx, lx - cel * .5, lx - cel * .5, ls + cel, cel * 1.4); ctx.fill();
+      var k = Math.min((ls - pad * 2) / logo.width, (ls - pad * 2) / logo.height), w = logo.width * k, h = logo.height * k;
+      ctx.drawImage(logo, lx + (ls - w) / 2, lx + (ls - h) / 2, w, h);
+      svg.push('<rect x="' + (l0 + m - .5) + '" y="' + (l0 + m - .5) + '" width="' + (lz + 1) + '" height="' + (lz + 1) + '" rx="1.4" fill="' + bg + '"/><image href="' + logo.dataURL + '" x="' + (l0 + m + lz * .08) + '" y="' + (l0 + m + lz * .08) + '" width="' + lz * .84 + '" height="' + lz * .84 + '" preserveAspectRatio="xMidYMid meet"/>');
+    }
+    svg.push("</svg>"); ultimoSVG = svg.join("");
+  }
+  function rr(ctx, x, y, s, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, s, s, r); else ctx.rect(x, y, s, s); }
+
+  function baixa(nome, url) { var a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); $("#oferta").classList.add("on"); }
+  $("#png").onclick = function () { if (conteudo()) baixa("meu-qr.png", $("#qr").toDataURL("image/png")); };
+  $("#svg").onclick = function () { if (ultimoSVG) { var u = URL.createObjectURL(new Blob([ultimoSVG], { type: "image/svg+xml" })); baixa("meu-qr.svg", u); setTimeout(function () { URL.revokeObjectURL(u); }, 2000); } };
+
+  document.querySelectorAll("#tipos button").forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll("#tipos button").forEach(function (x) { x.classList.toggle("on", x === b); }); tipo = b.dataset.t; poeCampos(); }; });
+  document.querySelectorAll("#formas button").forEach(function (b) { b.onclick = function () {
+    document.querySelectorAll("#formas button").forEach(function (x) { x.classList.toggle("on", x === b); }); forma = b.dataset.f; desenha(); }; });
+  document.querySelectorAll("#temas button").forEach(function (b) { b.onclick = function () { $("#cFg").value = b.dataset.f; $("#cBg").value = b.dataset.b; desenha(); }; });
+  $("#cFg").addEventListener("input", desenha); $("#cBg").addEventListener("input", desenha);
+  $("#logo").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    if (f.size > 3e6) { $("#aviso").textContent = "Imagem demasiado grande (máx. 3 MB)."; return; }
+    var rd = new FileReader();
+    rd.onload = function () { var im = new Image(); im.onload = function () { im.dataURL = rd.result; logo = im; $("#semLogo").hidden = false; desenha(); }; im.src = rd.result; };
+    rd.readAsDataURL(f);
+  });
+  $("#semLogo").onclick = function () { logo = null; $("#logo").value = ""; this.hidden = true; desenha(); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(desenha);
+  poeCampos();
+})();
+</script>
+</body>
+</html>

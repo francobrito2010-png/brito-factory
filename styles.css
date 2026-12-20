@@ -1677,3 +1677,35 @@ html.bf-promo-abierta { overflow: hidden; }
   .hero-acceso svg { width: 18px; height: 18px; color: var(--acc); }
   .hero-acceso b { font-weight: 600; color: var(--acc); }
 }
+
+/* ============ Pack Entrada + QR gratis (miniatura dentro de Paquetes) ============ */
+.mini-entrada { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; margin-top: 2.4rem; }
+.me-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1.2rem; row-gap: .8rem; padding: 1.2rem 1.4rem; border-radius: 22px;
+  border: 1px dashed color-mix(in srgb, var(--acc) 45%, transparent);
+  background: color-mix(in srgb, var(--acc) 6%, transparent);
+  transition: border-color .3s, background .3s, transform .4s var(--ease-out);
+}
+.me-card:hover { border-style: solid; border-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, transparent); transform: translateY(-2px); }
+.me-txt { display: grid; gap: .2rem; min-width: 0; flex: 1; }
+.me-txt .eyebrow { font-size: .64rem; }
+.me-txt b { font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 450; letter-spacing: -0.02em; line-height: 1.1; }
+.me-txt b em { font-style: italic; color: var(--acc); font-weight: 300; margin-left: .2rem; }
+.me-desc { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.me-cta { grid-column: 2; justify-self: start; font-size: .82rem; font-weight: 500; white-space: nowrap; padding: .55rem 1rem; border-radius: 999px; border: 1px solid var(--faint); transition: background .3s, color .3s; }
+.me-card:hover .me-cta { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+/* Mini teléfono con la carta */
+.me-fone { position: relative; flex: none; width: 58px; height: 104px; border-radius: 13px; border: 3px solid color-mix(in srgb, var(--fg) 75%, transparent); background: #fbf6ec; overflow: hidden; display: grid; align-content: start; gap: 4px; padding: 0 0 6px; }
+.me-fone img { width: 100%; height: 44px; object-fit: cover; }
+.me-fone i { display: block; height: 7px; margin: 0 6px; border-radius: 3px; background: #e2d8c5; }
+.me-fone i:last-child { margin-top: auto; height: 12px; background: #1fa855; }
+.me-ico { flex: none; width: 58px; height: 58px; padding: 7px; border-radius: 12px; background: var(--fg); color: var(--bg); }
+@media (max-width: 899px) {
+  .mini-entrada { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 539px) {
+  .me-card { column-gap: .9rem; }
+  .me-fone { width: 48px; height: 86px; }
+  .me-fone img { height: 34px; }
+  .me-ico { width: 48px; height: 48px; }
+}

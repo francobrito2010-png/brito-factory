@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ementa · Tasca da Lua — Graça, Lisboa</title>
+<meta name="description" content="Ementa da Tasca da Lua, na Graça. Petiscos, pratos do dia e sobremesas caseiras. Reservas por WhatsApp.">
+<meta name="theme-color" content="#1d3b6e">
+<meta name="robots" content="noindex">
+<style>
+:root{--azul:#1d3b6e;--azul2:#2f5aa0;--creme:#fbf6ec;--papel:#fffdf8;--tinta:#22201c;--suave:#6f675c;--ouro:#c9962e;--linha:#e8dfcf}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--creme);color:var(--tinta);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.demo{background:#000;color:#fff;font-size:12px;text-align:center;padding:4px}
+header{position:relative;color:#fff;text-align:center;padding:42px 20px 30px;background:linear-gradient(rgba(16,32,62,.55),rgba(16,32,62,.85)),url(../img/sala.jpg) center/cover,var(--azul)}
+header .lua{font-size:34px;line-height:1}
+header h1{font:700 34px/1.1 Georgia,"Times New Roman",serif;letter-spacing:.5px;margin:8px 0 4px}
+header p{opacity:.9;font-size:15px}
+.estado{display:inline-flex;gap:6px;align-items:center;margin-top:12px;background:rgba(255,255,255,.14);border-radius:99px;padding:5px 12px;font-size:13px}
+.estado i{width:8px;height:8px;border-radius:50%;background:#4cd47a}
+.estado.fechado i{background:#ff6b6b}
+.idioma{position:absolute;top:12px;right:12px;display:flex;border:1px solid rgba(255,255,255,.5);border-radius:99px;overflow:hidden}
+.idioma button{background:none;border:0;color:#fff;font:600 12px system-ui;padding:6px 10px;cursor:pointer}
+.idioma button.on{background:#fff;color:var(--azul)}
+nav{position:sticky;top:0;z-index:5;background:var(--papel);border-bottom:1px solid var(--linha);display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--azul);border:1px solid var(--linha);border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;background:#fff}
+.especial{margin:18px 14px 0;border-radius:16px;background:var(--azul);color:#fff;padding:16px 18px;display:flex;gap:14px;align-items:center}
+.especial img{width:76px;height:76px;border-radius:12px;object-fit:cover;flex:none;background:var(--azul2)}
+.especial small{color:var(--ouro);font-weight:700;letter-spacing:1px;font-size:11px;text-transform:uppercase}
+.especial b{display:block;font:700 18px/1.2 Georgia,serif;margin:2px 0}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+section h2{font:700 24px Georgia,serif;color:var(--azul);margin:28px 4px 10px;display:flex;align-items:center;gap:10px}
+section h2::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--azul2) 0 6px,transparent 6px 10px);opacity:.35}
+.prato{display:flex;gap:12px;background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:10px;margin-bottom:10px}
+.prato img{width:92px;height:92px;border-radius:10px;object-fit:cover;flex:none;background:#eadfca}
+.prato .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.prato h3{font-size:16px;line-height:1.25;display:flex;justify-content:space-between;gap:8px}
+.prato h3 span{color:var(--azul);white-space:nowrap}
+.prato p{color:var(--suave);font-size:14px;margin-top:3px}
+.tag{align-self:flex-start;margin-top:auto;font-size:11px;font-weight:700;color:var(--ouro);border:1px solid var(--ouro);border-radius:6px;padding:1px 6px}
+.lista .prato{padding:12px 14px}
+.info{background:var(--papel);border:1px solid var(--linha);border-radius:14px;padding:16px;margin:28px 0 10px;font-size:14px;color:var(--suave)}
+.info b{color:var(--tinta)}
+.info table{width:100%;margin-top:8px;border-collapse:collapse}
+.info td{padding:3px 0}.info td:last-child{text-align:right}
+footer{text-align:center;color:var(--suave);font-size:12px;padding:18px}
+footer a{color:var(--azul)}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:9;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,253,248,.96);backdrop-filter:blur(8px);border-top:1px solid var(--linha)}
+.barra a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;color:var(--azul);border:1.5px solid var(--azul)}
+.barra a.wa{background:#1fa855;border-color:#1fa855;color:#fff}
+.barra svg{width:20px;height:20px;fill:currentColor}
+</style>
+</head>
+<body>
+<div class="demo">DEMONSTRAÇÃO · restaurante fictício criado por Brito Factory</div>
+<header>
+  <div class="idioma"><button data-l="pt" class="on">PT</button><button data-l="en">EN</button></div>
+  <div class="lua">🌙</div>
+  <h1>Tasca da Lua</h1>
+  <p data-i="sub">Cozinha portuguesa caseira · Graça, Lisboa</p>
+  <div class="estado" id="estado"><i></i><span>—</span></div>
+</header>
+
+<nav>
+  <a href="#petiscos" data-i="n1">Petiscos</a>
+  <a href="#pratos" data-i="n2">Pratos</a>
+  <a href="#sobremesas" data-i="n3">Sobremesas</a>
+  <a href="#bebidas" data-i="n4">Bebidas</a>
+  <a href="#info" data-i="n5">Horário</a>
+</nav>
+
+<div class="especial">
+  <img src="../img/polvo.jpg" alt="" loading="lazy">
+  <div><small data-i="esp0">Prato do dia</small><b data-i="esp1">Polvo à lagareiro</b><span data-i="esp2">Com batata a murro e grelos · 16,50 €</span></div>
+</div>
+
+<main>
+<section id="petiscos">
+  <h2 data-i="n1">Petiscos</h2>
+  <div class="prato"><img src="../img/caldo.jpg" alt="Caldo verde" loading="lazy"><div class="t"><h3><b data-i="p1">Caldo verde</b><span>3,50 €</span></h3><p data-i="p1d">Couve galega, batata e rodela de chouriço.</p></div></div>
+  <div class="prato"><img src="../img/sardinhas.jpg" alt="Sardinhas assadas" loading="lazy"><div class="t"><h3><b data-i="p2">Sardinhas assadas no pão</b><span>8,90 €</span></h3><p data-i="p2d">Três sardinhas na brasa, broa e pimentos assados.</p><span class="tag" data-i="tag1">Da época</span></div></div>
+  <div class="prato"><img src="../img/bifana.jpg" alt="Bifana" loading="lazy"><div class="t"><h3><b data-i="p3">Bifana da casa</b><span>4,50 €</span></h3><p data-i="p3d">Porco marinado em vinho e alho, no pão com mostarda.</p></div></div>
+</section>
+
+<section id="pratos">
+  <h2 data-i="n2">Pratos</h2>
+  <div class="prato"><img src="../img/bacalhau.jpg" alt="Bacalhau à Brás" loading="lazy"><div class="t"><h3><b data-i="p4">Bacalhau à Brás</b><span>14,50 €</span></h3><p data-i="p4d">Bacalhau desfiado, batata palha, ovo e azeitonas.</p><span class="tag" data-i="tag2">O mais pedido</span></div></div>
+  <div class="prato"><img src="../img/polvo.jpg" alt="Polvo à lagareiro" loading="lazy"><div class="t"><h3><b data-i="p5">Polvo à lagareiro</b><span>16,50 €</span></h3><p data-i="p5d">Polvo assado no forno, batata a murro, alho e muito azeite.</p></div></div>
+</section>
+
+<section id="sobremesas">
+  <h2 data-i="n3">Sobremesas</h2>
+  <div class="prato"><img src="../img/nata.jpg" alt="Pastéis de nata" loading="lazy"><div class="t"><h3><b data-i="p6">Pastéis de nata (2)</b><span>3,20 €</span></h3><p data-i="p6d">Feitos cá em casa todas as manhãs. Com canela, se quiser.</p></div></div>
+</section>
+
+<section id="bebidas" class="lista">
+  <h2 data-i="n4">Bebidas</h2>
+  <div class="prato"><div class="t"><h3><b data-i="b1">Vinho da casa (copo / jarro 0,5 L)</b><span>3 € / 8 €</span></h3></div></div>
+  <div class="prato"><div class="t"><h3><b data-i="b2">Imperial</b><span>2,20 €</span></h3></div></div>
+  <div class="prato"><div class="t"><h3><b data-i="b3">Ginjinha</b><span>2 €</span></h3></div></div>
+  <div class="prato"><div class="t"><h3><b data-i="b4">Café / Galão</b><span>1 € / 1,80 €</span></h3></div></div>
+</section>
+
+<div class="info" id="info">
+  <b data-i="h0">Horário</b>
+  <table>
+    <tr><td data-i="h1">Terça a sábado</td><td>12:00–15:00 · 19:00–23:00</td></tr>
+    <tr><td data-i="h2">Domingo</td><td>12:00–16:00</td></tr>
+    <tr><td data-i="h3">Segunda</td><td data-i="h4">Fechado</td></tr>
+  </table>
+  <p style="margin-top:10px" data-i="h5">Largo da Graça, Lisboa · IVA incluído · Aceitamos cartão e MB Way. Informe-nos sobre alergias.</p>
+</div>
+</main>
+
+<footer><span data-i="f">Ementa digital feita por</span> <a href="https://britofactory.com" target="_blank" rel="noopener">Brito Factory</a></footer>
+
+<div class="barra">
+  <a class="wa" id="wa" data-sim="wa-reserva" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2s-1 .3-3.3-.7a11.6 11.6 0 0 1-4.6-4.1c-.3-.5-1-1.6-1-3s.7-2.1 1-2.4.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6a8.6 8.6 0 0 0 4.1 3.6c.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3s.1.6-.1 1.2z"/></svg><span data-i="bt1">Reservar</span></a>
+  <a data-sim="maps" href="https://www.google.com/maps/search/?api=1&query=Largo+da+Gra%C3%A7a+Lisboa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span data-i="bt2">Chegar</span></a>
+  <a href="../link/"><svg viewBox="0 0 24 24"><path d="M10.6 13.4a1 1 0 0 1 0-1.4l3.5-3.5a3 3 0 1 1 4.2 4.2l-2 2-1.4-1.4 2-2a1 1 0 0 0-1.4-1.4L12 13.4a1 1 0 0 1-1.4 0zM6.8 21a3 3 0 0 1-2.1-5.1l2-2 1.4 1.4-2 2a1 1 0 0 0 1.4 1.4l3.5-3.5 1.4 1.4-3.5 3.5a3 3 0 0 1-2.1.9z"/></svg><span data-i="bt3">Mais</span></a>
+</div>
+
+<script>
+// No cliente real: trocar por wa.me/351XXXXXXXXX
+var WA = "https://wa.me/?text=";
+var EN = {sub:"Homestyle Portuguese cooking · Graça, Lisbon",n1:"Small plates",n2:"Mains",n3:"Desserts",n4:"Drinks",n5:"Opening hours",esp0:"Dish of the day",esp1:"Octopus “à lagareiro”",esp2:"With crushed potatoes and greens · €16.50",p1:"Caldo verde soup",p1d:"Kale, potato and a slice of chouriço.",p2:"Grilled sardines on bread",p2d:"Three char-grilled sardines, cornbread and roasted peppers.",tag1:"In season",p3:"House bifana",p3d:"Pork marinated in wine and garlic, in a bun with mustard.",p4:"Bacalhau à Brás",p4d:"Shredded salt cod, matchstick potatoes, egg and olives.",tag2:"Most ordered",p5:"Octopus “à lagareiro”",p5d:"Oven-roasted octopus, crushed potatoes, garlic and olive oil.",p6:"Custard tarts (2)",p6d:"Baked here every morning. Cinnamon if you like.",b1:"House wine (glass / 0.5 L jug)",b2:"Draft beer",b3:"Ginjinha (cherry liqueur)",b4:"Espresso / Galão",h0:"Opening hours",h1:"Tuesday to Saturday",h2:"Sunday",h3:"Monday",h4:"Closed",h5:"Largo da Graça, Lisbon · VAT included · Cards and MB Way accepted. Please tell us about allergies.",f:"Digital menu by",bt1:"Book",bt2:"Directions",bt3:"More"};
+var PT = {}, lang = "pt";
+document.querySelectorAll("[data-i]").forEach(function(e){PT[e.dataset.i]=e.textContent});
+var MSG = {pt:"Olá! Queria reservar uma mesa na Tasca da Lua para __ pessoas, no dia __ às __h.",en:"Hi! I'd like to book a table at Tasca da Lua for __ people on __ at __."};
+function poe(l){lang=l;var d=l==="en"?EN:PT;
+  document.querySelectorAll("[data-i]").forEach(function(e){if(d[e.dataset.i])e.textContent=d[e.dataset.i]});
+  document.querySelectorAll(".idioma button").forEach(function(b){b.classList.toggle("on",b.dataset.l===l)});
+  document.documentElement.lang=l==="en"?"en":"pt-PT";
+  document.getElementById("wa").href=WA+encodeURIComponent(MSG[l]);estado();}
+document.querySelectorAll(".idioma button").forEach(function(b){b.onclick=function(){poe(b.dataset.l)}});
+// Aberto / fechado agora (hora de Lisboa)
+function estado(){
+  var p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Lisbon",weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date());
+  var g=function(t){return p.find(function(x){return x.type===t}).value};
+  var dia=g("weekday"),m=+g("hour")*60+ +g("minute"),ab=false;
+  if(dia==="Sun")ab=m>=720&&m<960;
+  else if(dia!=="Mon")ab=(m>=720&&m<900)||(m>=1140&&m<1380);
+  var el=document.getElementById("estado");el.classList.toggle("fechado",!ab);
+  el.querySelector("span").textContent=ab?(lang==="en"?"Open now":"Aberto agora"):(lang==="en"?"Closed now":"Fechado agora");
+}
+poe("pt");
+</script>
+<script src="../sim.js"></script>
+</body>
+</html>
