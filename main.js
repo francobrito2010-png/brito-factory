@@ -681,7 +681,9 @@ void main(){
     lastFilter = f || "all";
     const chips = $$("[data-filter]");
     chips.forEach(c => c.classList.toggle("is-on", c.dataset.filter === lastFilter));
-    if (instant) recorta(); else vt(recorta);
+    // Con los carruseles 3D la cinta normal está invisible: la transición la sacaría a la vista
+    // (tarjetas fantasma solapadas). Ahí se cambia de golpe, sin animación.
+    const b3d = $("[data-belt]"); if (instant || (b3d && b3d.classList.contains("is-3d"))) recorta(); else vt(recorta);
   }
 
   let openWorkById = () => {};
@@ -1890,14 +1892,18 @@ void main(){
     box.innerHTML = data.packages.map((p, i) => {
       const t = p[LANG] || p.es, ex = p.example && data.works.find(w => w.id === p.example);
       const price = String(p.price || "").trim();
-      return '<article class="pack">' +
+      const valor = !price ? "<small>" + esc(tr("packAsk")) + "</small>"
+        : (p.fixo ? "" : "<small>" + esc(tr("packFrom")) + "</small> ") +
+          (p.promo ? '<span class="pr-promo">' + esc(p.promo) + ' €</span> <span class="pr-normal">' + esc(price) + " €</span>" : esc(price) + " €");
+      return '<article class="pack">' + (p.promo ? '<span class="pr-tag pr-promo">' + esc(tr("packPromo")) + "</span>" : "") +
         '<p class="pack-num">0' + (i + 1) + "</p>" +
         "<h3>" + esc(t.name) + "</h3>" +
         '<p class="pack-for">' + esc(t.for) + "</p>" +
         '<ul class="pack-list">' + t.items.map(x => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
-        '<p class="pack-price">' + (price ? "<small>" + esc(tr("packFrom")) + "</small> " + esc(price) + " €" : "<small>" + esc(tr("packAsk")) + "</small>") + "</p>" +
+        '<p class="pack-price">' + valor + "</p>" +
         '<div class="pack-acts"><button type="button" class="btn btn-solid" data-pack="' + esc(p.id) + '">' + esc(tr("packWant")) + "</button>" +
-        (ex ? '<button type="button" class="btn btn-ghost" data-pack-ex="' + esc(ex.id) + '">' + esc(tr("packSee")) + "</button>" : "") + "</div>" +
+        (p.link ? '<a class="btn btn-ghost" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(tr("packDemo")) + "</a>"
+          : ex ? '<button type="button" class="btn btn-ghost" data-pack-ex="' + esc(ex.id) + '">' + esc(tr("packSee")) + "</button>" : "") + "</div>" +
         "</article>";
     }).join("");
     const q = $("[data-quotes]"), T = (data.testimonials || []).filter(x => x && x.text);

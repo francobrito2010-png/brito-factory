@@ -31,7 +31,7 @@
   <link rel="preload" href="/assets/fonts/archivo-normal-latin-3.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/fonts/fuentes.css?v=1">
 
-  <link rel="stylesheet" href="styles.css?v=20261221a">
+  <link rel="stylesheet" href="styles.css?v=20261221e">
 
   <link rel="stylesheet" href="lib/ia/ia.css?v=20261215j">
 
@@ -39,20 +39,20 @@
   {"@context":"https://schema.org","@type":"Person","name":"Franco Brito","jobTitle":"Web designer para negócios locais","address":{"@type":"PostalAddress","addressLocality":"Lisboa","addressCountry":"PT"},"url":"https://britofactory.com/","brand":{"@type":"Brand","name":"Brito Factory"}}
   </script>
 
-  <script defer src="lib/manifest.js?v=20261220b"></script>
-  <script defer src="lib/i18n.js?v=20261221a"></script>
+  <script defer src="lib/manifest.js?v=20261221b"></script>
+  <script defer src="lib/i18n.js?v=20261221d"></script>
   <script defer src="lib/works-i18n.js?v=20261220a"></script>
   <script defer src="lib/casos.js?v=20261220a"></script>
   <script defer src="lib/flipbook.js?v=20261217m"></script>
-  <script defer src="main.js?v=20261219a"></script>
+  <script defer src="main.js?v=20261221b"></script>
   <script defer src="lib/bike-mano/bf-mano.js?v=20261219a"></script>
   <script defer src="lib/ia/ia.js?v=20261217m"></script>
   <script defer src="lib/aviso.js?v=20261219a"></script>
-  <script defer src="lib/promo.js?v=20261220b"></script>
-  <script defer src="lib/fantasmas.js?v=20261217m"></script>
+  <script defer src="lib/promo.js?v=20261221a"></script>
+  <script defer src="lib/fantasmas.js?v=20261221a"></script>
   <link rel="stylesheet" href="lib/chat/chat.css?v=20261217m">
   <script defer src="lib/chat/chat.js?v=20261217d" data-servicio="https://brito-factory-chat.francobrito2010.workers.dev"></script>
-  <script type="module" src="lib/carrusel3d.js?v=20261219a"></script>
+  <script type="module" src="lib/carrusel3d.js?v=20261221a"></script>
 </head>
 <body>
 <!-- BF entrada | inicio -->
@@ -504,8 +504,7 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
     <div class="cs-mobile mano-home" data-mano-portada>
       <div class="cs-text">
         <h2 class="sec-title">O teu site,<br><em>na mão.</em></h2>
-        <p data-mano-p>Os teus clientes vão procurar-te no telemóvel. Continua a descer e vê como ficaria.</p>
-        <p class="mano-ref" data-mano-ref>Exemplo: Bike Factory, demo própria</p>
+        <p data-mano-p>Os teus clientes vão procurar-te no telemóvel.</p>
       </div>
       <div class="cs-phones" aria-hidden="true">
         <span class="cs-phone"><img data-src="assets/img/casos/bikefactory-m1.webp" alt="" loading="lazy" decoding="async"></span>
@@ -668,26 +667,17 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
       <div class="pack-grid" data-packs></div>
       <div class="quotes" data-quotes hidden></div>
 
-      <!-- Pack Entrada (página aparte) y generador de QR gratis: solo una miniatura aquí -->
-      <div class="mini-entrada" data-reveal>
-        <a class="me-card me-pack" href="/pack-entrada/" target="_blank" rel="noopener">
-          <span class="me-fone" aria-hidden="true"><img src="/pack-entrada/img/polvo.jpg" alt="" width="120" height="120" loading="lazy" decoding="async"><i></i><i></i><i></i></span>
-          <span class="me-txt">
-            <span class="eyebrow">Ainda não queres um site?</span>
-            <b>Pack Entrada <em>149 €</em></b>
-            <span class="me-desc">Ficha do Google, carta digital com QR e um link único para reservas por WhatsApp.</span>
-          </span>
-          <span class="me-cta">Ver a carta demo →</span>
-        </a>
-        <a class="me-card me-qr" href="/qr/" target="_blank" rel="noopener">
-          <svg class="me-ico" viewBox="0 0 21 21" aria-hidden="true"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM9 0h2v2H9zm0 3h1v3H9zm2 1h2v2h-2zM8 8h3v2H8zm4 0h2v1h-2zm3 1h3v2h-3zm4 0h2v3h-2zM9 11h2v2H9zm3 1h3v2h-3zm4 1h2v2h-2zm-7 2h2v3H9zm3 1h2v2h-2zm3 2h3v2h-3zm4-3h2v2h-2zm-2 4h2v1h-2z" fill="currentColor"/></svg>
-          <span class="me-txt">
-            <span class="eyebrow">Ferramenta grátis</span>
-            <b>Cria o teu QR</b>
-            <span class="me-desc">Link, WhatsApp ou Wi-Fi, com as tuas cores e o teu logótipo.</span>
-          </span>
-          <span class="me-cta">Experimentar →</span>
-        </a>
+      <!-- ============ Extra: QR grátis ============ -->
+      <div class="precos precos-solo" id="precos" data-reveal>
+        <div class="pr-grid">
+          <a class="pr pr-qr" href="/qr/" target="_blank" rel="noopener">
+            <svg class="me-ico" viewBox="0 0 21 21" aria-hidden="true"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM9 0h2v2H9zm0 3h1v3H9zm2 1h2v2h-2zM8 8h3v2H8zm4 0h2v1h-2zm3 1h3v2h-3zm4 0h2v3h-2zM9 11h2v2H9zm3 1h3v2h-3zm4 1h2v2h-2zm-7 2h2v3H9zm3 1h2v2h-2zm3 2h3v2h-3zm4-3h2v2h-2zm-2 4h2v1h-2z" fill="currentColor"/></svg>
+            <span class="pr-nome">Código QR</span>
+            <span class="pr-valor"><span class="pr-gratis">Grátis</span></span>
+            <span class="pr-desc">Link, WhatsApp ou Wi-Fi, com as tuas cores e o teu logótipo.</span>
+            <span class="pr-cta">Criar o meu QR →</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -929,6 +919,11 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
           <p class="eyebrow">Recursos visuais</p>
           <h2 id="hub-title" class="hub-h">Brinca com o estilo <em>do teu futuro site.</em></h2>
           <p class="hub-lede">Experimenta no site de exemplo, copia ou descarrega. Grátis.</p>
+          <a class="hub-qr" href="/qr/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 21 21" aria-hidden="true"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM9 0h2v2H9zm0 3h1v3H9zm2 1h2v2h-2zM8 8h3v2H8zm4 0h2v1h-2zm3 1h3v2h-3zm4 0h2v3h-2zM9 11h2v2H9zm3 1h3v2h-3zm4 1h2v2h-2zm-7 2h2v3H9zm3 1h2v2h-2zm3 2h3v2h-3zm4-3h2v2h-2zm-2 4h2v1h-2z" fill="currentColor"/></svg>
+            <span><b>Cria o teu código QR grátis</b><small>Link, WhatsApp, Wi-Fi… com as tuas cores e o teu logótipo.</small></span>
+            <i aria-hidden="true">→</i>
+          </a>
         </header>
         <div class="hub-tabs" role="tablist" aria-label="Tipo de recurso" data-hub-tabs></div>
       </section>
