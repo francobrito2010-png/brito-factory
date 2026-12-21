@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="/assets/fonts/fuentes.css?v=1">
 
   <link rel="stylesheet" href="styles.css?v=20261221k">
-  <link rel="stylesheet" href="lib/fabrica3d.css?v=20261221b">
+  <link rel="stylesheet" href="lib/fabrica3d.css?v=20261221c">
   <link rel="stylesheet" href="/lib/brilho.css?v=20261221a">
   <script defer src="/lib/brilho.js?v=20261221a"></script>
 
@@ -473,7 +473,7 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
       data-bg="#0F0F0E" data-fg="#ECE7DD" data-acc="#C49A5A">
       <figure class="hero-me">
         <img src="assets/img/franco-560.webp" srcset="assets/img/franco-560.webp 560w, assets/img/franco.webp 960w"
-          sizes="(min-width: 960px) 34vw, 64px" width="560" height="700" alt="Franco Brito" fetchpriority="high" decoding="async">
+          sizes="64px" width="560" height="700" alt="Franco Brito" fetchpriority="high" decoding="async">
         <figcaption><b>Franco Brito</b><span>Web designer · Lisboa</span></figcaption>
       </figure>
       <div class="hero-copy">
@@ -943,12 +943,12 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
   </a>
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
-<script>(() => { // Fábrica 3D de la portada (solo móvil): se descarga durante la entrada y se monta al terminar
-  if (!matchMedia("(max-width: 539px)").matches) return;
+<script>(() => { // Fábrica 3D de la portada (móvil y ordenador): se descarga durante la entrada y se monta al terminar
+  if (!matchMedia("(max-width: 539px), (min-width: 960px)").matches) return;
   // Lo demás (carrusel y mano) espera su turno para no montarse todo a la vez
   window.__bfFabrica = new Promise(ok => { window.__bfFabricaLista = ok; addEventListener("scroll", ok, { once: true, passive: true });
     const tope = () => setTimeout(ok, 4000); window.__bfEntrada ? addEventListener("bf-entrada-fin", tope, { once: true }) : tope(); });
-  const s = document.createElement("script"); s.type = "module"; s.src = "lib/fabrica3d.js?v=20261221b"; s.onerror = () => window.__bfFabricaLista(); document.body.append(s);
+  const s = document.createElement("script"); s.type = "module"; s.src = "lib/fabrica3d.js?v=20261221c"; s.onerror = () => window.__bfFabricaLista(); document.body.append(s);
 })();</script>
 </body>
 </html>

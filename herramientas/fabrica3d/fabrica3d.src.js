@@ -1,4 +1,4 @@
-/* Fábrica 3D tipo juguete para la portada (móvil). Se compila con herramientas/fabrica3d/monta.mjs a lib/fabrica3d.js
+/* Fábrica 3D tipo juguete para la portada (móvil y ordenador). Se compila con herramientas/fabrica3d/monta.mjs a lib/fabrica3d.js
    Brazo 1 coloca la mitad de arriba de la web · brazo 2 imprime la de abajo · la cámara revisa ·
    Franco reacciona · lo descartado salta a la cinta de delante y vuelve al principio. */
 import * as T3 from "three";
@@ -253,7 +253,7 @@ async function monta(caja, base) {
   // ---------- Encuadre y reloj ----------
   let w = 0, h = 0;
   const mide = () => { const r = caja.getBoundingClientRect(); if (!r.width || !r.height) return; w = r.width; h = r.height; R.setSize(w, h, false); C.aspect = w / h;
-    const tg = Math.tan(C.fov * Math.PI / 360), dist = Math.max(5.45 / tg / C.aspect, 3.4 / tg), ob = V(-.1, 1.42, .2); C.position.copy(ob).add(V(.015, .5, 1).normalize().multiplyScalar(dist)); C.lookAt(ob); C.updateProjectionMatrix(); };
+    const tg = Math.tan(C.fov * Math.PI / 360), pc = innerWidth > 959, dist = Math.max((pc ? 5.95 : 5.45) / tg / C.aspect, 3.4 / tg), ob = V(pc ? .22 : -.1, 1.42, .2); C.position.copy(ob).add(V(.015, .5, 1).normalize().multiplyScalar(dist)); C.lookAt(ob); C.updateProjectionMatrix(); };
   new ResizeObserver(mide).observe(caja); mide();
   let tot = 0, n = 0, ant = 0, ve = false, lista = false, id = 0, lentos = 0, nivel = 0, par = 0; pinta(0, true);
   const avanza = () => { while (Math.floor(tot / DUR) > n) { n++; paso(); } };
@@ -279,7 +279,7 @@ async function monta(caja, base) {
 }
 
 const copy = document.querySelector(".hero-copy"), foot = copy && copy.querySelector(".hero-foot");
-const empieza = () => { if (foot && matchMedia("(max-width: 539px)").matches) {
+const empieza = () => { if (foot && matchMedia("(max-width: 539px), (min-width: 960px)").matches) {
   const caja = document.createElement("div"); caja.className = "linha linha3d"; caja.setAttribute("aria-hidden", "true"); copy.insertBefore(caja, foot);
   monta(caja, "lib/fabrica3d/").catch(e => { caja.remove(); console.warn("fabrica3d", e); }).finally(() => { window.__bfFabricaLista && window.__bfFabricaLista(); });
 } };
