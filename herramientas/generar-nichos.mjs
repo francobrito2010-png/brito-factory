@@ -104,7 +104,7 @@ for (const p of paginas) {
 
 // Sitemap y robots
 const hoy = new Date().toISOString().slice(0, 10);
-const urls = ["", ...enlaces.map(e => e[0] + "/"), "socios/", "privacidad.html"];
+const urls = ["", ...enlaces.map(e => e[0] + "/"), "pack-entrada/", "qr/", "socios/"];
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url><loc>https://britofactory.com/${u}</loc><lastmod>${hoy}</lastmod></url>`).join("\n")}
