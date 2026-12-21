@@ -1734,3 +1734,29 @@ html.promo-on .pr-normal { font-size: .55em; font-weight: 400; color: var(--mute
 
 /* Trabalhos: sin filtros Tudo / Bares / Lojas por ahora, hay poca variedad (decisión de Franco, 20/12/2026) */
 [data-filters] { display: none !important; }
+
+/* Portada, QR y color acomodados por Franco con el editor (21/12/2026) */
+.hero-eyebrow, .hero-copy .clients { display: none; }
+@media (min-width: 960px) {
+  .hero-copy { --aire: clamp(0rem, 8.2svh, 3.9rem); padding-bottom: var(--aire); }
+  .hero-title { margin-bottom: var(--aire); }
+  .hero-title .hero-serif { padding-left: 1.66em; }
+  .precos-solo .pr-grid { margin: 2.4rem auto 0; }
+}
+@media (max-width: 539px) {
+  .hero { grid-template-rows: auto 1fr; align-content: stretch; gap: .5rem;
+    padding-top: clamp(7.5rem, 22svh, 11.5rem); padding-bottom: clamp(4.5rem, 10.5svh, 6rem); }
+  .hero-copy { grid-template-rows: auto 1fr; align-content: stretch; }
+  .hero-copy .hero-foot { align-self: end; }
+  .hero-copy .hero-lede { display: none; }
+  .hero-acceso { position: absolute; right: 0; bottom: 100%; margin: 0 0 calc(.5rem + 8px); white-space: nowrap; }
+  .mock-modes [data-mock-mode="light"] { order: -1; }
+  .mock-copy [data-want-palette] { display: none; }
+}
+@media (max-width: 435px) {
+  .hero-acceso { font-size: .74rem; padding: .6rem .7rem; }
+  .hero-acceso svg { display: none; }
+}
+@media (max-width: 386px) {
+  .hero-acceso { position: static; margin: 0; }
+}
