@@ -73,7 +73,8 @@
       target();
     }
     function target() {
-      const y = scrollY + tone.vh * 0.55;
+      tone.y = scrollY;
+      const y = tone.y + tone.vh * 0.55;
       let i = 0;
       for (let k = 0; k < sections.length; k++) if (sections[k].top <= y) i = k;
       const s = sections[i], n = sections[i + 1] || s;
@@ -90,8 +91,10 @@
     // Cambiar una variable en <html> recalcula la página entera en cada fotograma. Por eso los colores
     // vivos se escriben solo en lo que está en pantalla (.tono); <html> se pone al día al terminar el cambio.
     const zonas = $$("main > *, .nav, .rail, .cursor, .wa-float").map(el => ({ el, fija: !el.closest("main"), ve: !el.closest("main"), puesto: "" }));
+    const ocultas = () => zonas.forEach(z => { if (z.fija) z.ve = getComputedStyle(z.el).display !== "none"; });
+    ocultas(); addEventListener("resize", () => { ocultas(); pintarZonas(); });
     zonas.forEach(z => z.el.classList.add("tono"));
-    let key = "", enRaiz = "", escrito = -1, cambio = 0;
+    let key = "", enRaiz = "", escrito = -1, cambio = 0, dado = [];
     const pintar = (el) => {
       el.style.setProperty("--bg", rgbStr(tone.bg));
       el.style.setProperty("--fg", rgbStr(tone.fg));
@@ -126,7 +129,12 @@
       // El fondo cambia en cada fotograma (WebGL); textos y bordes, 20 veces por segundo: se ve igual y cuesta mucho menos
       if (t - escrito < 0.05) return;
       const nueva = clave();
+      // Los textos se repintan cuando el cambio ya se nota, no por cada pizca de color
+      const va = tone.bg.concat(tone.fg, tone.acc), salto = va.reduce((s, v, i) => s + Math.abs(v - (dado[i] || 0)), 0);
+      const queda = tone.tBg.concat(tone.tFg, tone.tAcc).reduce((s, v, i) => s + Math.abs(v - va[i]), 0);
+      if (nueva !== key && salto < 14 && queda > 4) return;
       if (nueva !== key) {
+        dado = va;
         key = nueva; escrito = cambio = t;
         document.body.style.backgroundColor = rgbStr(tone.bg);
         pintarZonas();
@@ -383,11 +391,14 @@ void main(){
   }
 
   function initRail() {
-    const num = $("[data-rail-num]"), name = $("[data-rail-name]"), fill = $("[data-rail-fill]");
+    const num = $("[data-rail-num]"), name = $("[data-rail-name]"), fill = $("[data-rail-fill]"), rail = num && num.closest(".rail");
     if (!num || !sections.length) return;
-    let shown = -1, lleno = "";
+    let shown = -1, lleno = "", hay = true;
+    const mira = () => { hay = !rail || getComputedStyle(rail).display !== "none"; };
+    mira(); addEventListener("resize", mira);
     tasks.push(() => {
-      const f = (tone.max > 0 ? scrollY / tone.max : 0).toFixed(4);
+      if (!hay) return; // en el teléfono está escondido
+      const f = (tone.max > 0 ? tone.y / tone.max : 0).toFixed(4);
       if (f !== lleno) { lleno = f; fill.style.transform = "scaleY(" + f + ")"; }
       if (tone.idx !== shown) {
         shown = tone.idx;
@@ -397,13 +408,27 @@ void main(){
     });
   }
 
+  // Lo que no está en pantalla no se anima: ahorra batería y deja libre el desplazamiento
+  function initPausa() {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("bf-pausa", !e.isIntersecting)), { rootMargin: "160px 0px" });
+    $$("main > *").forEach(el => io.observe(el));
+  }
+
   function initReveals() {
     const els = $$("[data-reveal]");
     if (!els.length || !("IntersectionObserver" in window)) return;
     root.classList.add("js-reveal");
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add("is-revealed"); io.unobserve(e.target); }
-    }), { threshold: 0.01, rootMargin: "0px 0px -6% 0px" });
+    const io = new IntersectionObserver(es => {
+      let i = 0;
+      es.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target; io.unobserve(el);
+        // Los que entran juntos aparecen uno detrás de otro
+        const d = Math.min(i++, 5) * 80; if (d) { el.style.transitionDelay = d + "ms"; setTimeout(() => { el.style.transitionDelay = ""; }, d + 1000); }
+        el.classList.add("is-revealed");
+      });
+    }, { threshold: 0.01, rootMargin: "0px 0px -6% 0px" });
     els.forEach(el => io.observe(el));
     setTimeout(() => els.forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("is-revealed"); }), 5000);
   }
@@ -1954,7 +1979,7 @@ void main(){
     // El fondo WebGL aparece con su fundido al acabar la entrada: compilarlo antes daría un tirón
     initField: () => window.__bfEntrada ? addEventListener("bf-entrada-fin", () => setTimeout(() => safe(initField, "initField"), 200), { once: true }) : initField(),
     initFlex, initCursor, initMagnetic, initNav,
-    initAncla, initRail, initReveals, initWorks, initSoundToggle, initOrder, initPacks, initHub, initLang, initCiclo };
+    initAncla, initRail, initReveals, initPausa, initWorks, initSoundToggle, initOrder, initPacks, initHub, initLang, initCiclo };
   async function boot() {
     // Con la entrada en pantalla, se deja un respiro entre paso y paso para no congelarla
     const respiro = () => window.__bfEntrada && new Promise(ok => { const c = new MessageChannel(); requestAnimationFrame(() => { c.port1.onmessage = ok; c.port2.postMessage(0); }); });
@@ -2078,7 +2103,7 @@ void main(){
   function kick() { if (!raf && !window.__bfEntrada) raf = requestAnimationFrame(frame); }
   addEventListener("bf-entrada-fin", () => setTimeout(() => measure(), 400), { once: true });
 
-  addEventListener("scroll", () => { if (visible) kick(); }, { passive: true });
+  addEventListener("scroll", () => { if (visible && pin) kick(); }, { passive: true }); // en el teléfono la cinta va con el dedo, no con la página
   grid.addEventListener("scroll", kick, { passive: true });
   addEventListener("resize", measure);
   wide.addEventListener("change", measure);

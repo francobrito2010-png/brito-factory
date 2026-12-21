@@ -39,3 +39,6 @@
   background-image: linear-gradient(100deg, #bdb8b0 0%, #bdb8b0 38%, #fff6e6 47%, #ffd9a0 50%, #fff6e6 53%, #bdb8b0 62%, #bdb8b0 100%);
   filter: drop-shadow(0 0 6px rgba(255,170,60,.25));
 }
+
+/* El botón flotante escondido no gasta animación */
+.wa-float:not(.is-on) .brilho { animation-play-state: paused; }

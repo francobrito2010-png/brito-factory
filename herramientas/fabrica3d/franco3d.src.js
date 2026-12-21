@@ -14,7 +14,7 @@ export function creaFranco(T3, { E, caj, cil, mat, M_, letras }) {
   cab.add(crani, barba, melena, E(bola(.062, 16, 12), piel, 0, .42, .615));
   for (const [x, y, z, r] of [[-.3, 1, .38, .2], [-.05, 1.1, .42, .24], [.24, 1.05, .38, .21], [.44, .9, .28, .15]]) cab.add(E(bola(r, 18, 14), pelo, x, y, z));
   const ojos = [-.23, .23].map(x => { const o = new T3.Group(), e = E(bola(.085, 18, 14), M_.negro, 0, 0, 0, false); e.scale.set(.85, 1.15, .5); o.position.set(x, .53, .575); o.add(e, E(bola(.026, 8, 8), brillo, -.025, .035, .042, false)); cab.add(o); return o; });
-  const cejas = [-.23, .23].map(x => { const e = E(caj(.22, .05, .06, .025), pelo, x, .73, .565, false); cab.add(e); return e; });
+  const cejas = [-.23, .23].map(x => { const e = E(caj(.22, .05, .06, .025), pelo, x, .73, .565, false); e.userData.suelto = true; cab.add(e); return e; });
   const boca = new T3.Group(), son = E(new T3.CircleGeometry(.15, 28, P, P), new T3.MeshBasicMaterial({ color: "#7a2b28" }), 0, 0, 0, false), die = E(caj(.25, .05, .012, .02), brillo, 0, -.028, .004, false), tri = E(new T3.TorusGeometry(.085, .02, 8, 18, P), mat("#c4776a", .5), 0, -.09, 0, false);
   boca.position.set(0, .3, .628); boca.rotation.x = .3; boca.add(son, die, tri);
   cab.add(boca, E(new T3.TorusGeometry(.73, .06, 12, 36, P), M_.negro, 0, .52, -.02));
@@ -34,5 +34,5 @@ export function creaFranco(T3, { E, caj, cil, mat, M_, letras }) {
     brz.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.set(-1.02 * (1 - u) - fm * 2.75 - fe * .1, 0, s * (-.42 * (1 - u) + fe * (2.65 + Math.sin(t * 16) * .14) - fm * .42)); });
     tab.position.set(0, .98 - .1 * u, .62); tabM.emissive.copy(luz); tabM.emissiveIntensity = .8 + fz;
   };
-  return { g, mueve };
+  return { g, mueve, grupos: [cu, cab, tab, ...brz] };
 }
