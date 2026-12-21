@@ -1,0 +1,9 @@
+/* Fábrica 3D de la portada (solo móvil). El dibujo está en lib/fabrica3d.js; fuente en herramientas/fabrica3d */
+.linha { display: none; }
+@media (max-width: 539px) {
+  .hero-copy { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .hero-copy .linha { display: block; position: relative; min-height: 52vw; overflow-x: clip; margin-inline: calc(50% - 50vw); pointer-events: none; }
+}
+.linha3d canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); animation: linha-entra .8s ease both; }
+@keyframes linha-entra { from { opacity: 0; } }
+.linha3d::before { content: ""; position: absolute; inset: -6% -10% 12%; background: radial-gradient(52% 55% at 55% 52%, color-mix(in srgb, var(--acc) 30%, transparent), transparent 75%); }

@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="/assets/fonts/fuentes.css?v=1">
 
   <link rel="stylesheet" href="styles.css?v=20261221j">
+  <link rel="stylesheet" href="lib/fabrica3d.css?v=20261221a">
   <link rel="stylesheet" href="/lib/brilho.css?v=20261220d">
   <script defer src="/lib/brilho.js?v=20261220d"></script>
 
@@ -939,5 +940,10 @@ html.bfi-open main>:not(.hero,.marquee){content-visibility:hidden;visibility:hid
   </a>
 
   <div class="toast" role="status" aria-live="polite" data-toast></div>
+<script>(() => { // Fábrica 3D de la portada: solo en móvil y cuando ya terminó la entrada del logo
+  if (!matchMedia("(max-width: 539px)").matches) return;
+  let ya = false; const carga = () => { if (ya) return; ya = true; const s = document.createElement("script"); s.type = "module"; s.src = "lib/fabrica3d.js?v=20261221a"; document.body.append(s); };
+  addEventListener("bf-entrada-fin", carga, { once: true }); if (!window.__bfEntrada) carga();
+})();</script>
 </body>
 </html>
